@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>UNO-STOREZZ ◈ ADMIN PANEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+/* ══════════════════════════════════════════
+   UNO-STOREZZ · MATRIX ADMIN · PREMIUM v3
+   ══════════════════════════════════════════ */
+:root{
+  --m:#00ff41; --m2:#00cc33; --m3:#008822; --m4:#004411;
+  --cyan:#00f5d4; --gold:#ffd700; --red:#ff2255; --blue:#00aaff;
+  --bg:#010d04; --bg2:#020f06; --bg3:#031508; --bg4:#041a0a; --bg5:#051f0c;
+  --panel:rgba(0,255,65,.04); --panel2:rgba(0,255,65,.07);
+  --border:rgba(0,255,65,.13); --borderB:rgba(0,255,65,.32); --borderBB:rgba(0,255,65,.55);
+  --text:#c8ffd8; --text2:#72c985; --text3:#2e7a40;
+  --shadow-m:0 0 20px rgba(0,255,65,.15); --shadow-m2:0 0 40px rgba(0,255,65,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:14px;}
+body{font-family:"Rajdhani",sans-serif;background:var(--bg);color:var(--text);line-height:1.55;overflow-x:hidden;cursor:crosshair;}
+::selection{background:rgba(0,255,65,.25);color:var(--m);}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--m4);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--m3);}
+
+/* MATRIX RAIN */
+#rain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.07;}
+
+/* SCANLINES */
+body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,.012) 2px,rgba(0,255,65,.012) 4px);}
+
+/* AMBIENT GLOW */
+.glow-tl,.glow-br{position:fixed;border-radius:50%;pointer-events:none;z-index:0;}
+.glow-tl{width:700px;height:700px;top:-300px;left:-300px;background:radial-gradient(circle,rgba(0,255,65,.05) 0%,transparent 65%);}
+.glow-br{width:600px;height:600px;bottom:-200px;right:-200px;background:radial-gradient(circle,rgba(0,245,212,.04) 0%,transparent 65%);}
+
+/* LOCK SCREEN ═══════════════════════════ */
+#ls{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;}
+.lk{position:relative;z-index:2;width:400px;padding:44px 48px;text-align:center;
+  background:linear-gradient(135deg,rgba(0,255,65,.05) 0%,rgba(0,20,8,.8) 100%);
+  border:1px solid var(--borderB);border-radius:6px;
+  box-shadow:0 0 60px rgba(0,255,65,.12),0 0 120px rgba(0,255,65,.05),inset 0 0 30px rgba(0,255,65,.02);}
+.lk::before,.lk::after{content:"";position:absolute;width:16px;height:16px;}
+.lk::before{top:-1px;left:-1px;border-top:2px solid var(--m);border-left:2px solid var(--m);}
+.lk::after{bottom:-1px;right:-1px;border-bottom:2px solid var(--m);border-right:2px solid var(--m);}
+.lk-hex{font-size:42px;margin-bottom:18px;display:block;animation:hexPulse 3s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(0,255,65,.8));}
+@keyframes hexPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.lk-title{font-family:"Orbitron",monospace;font-size:18px;font-weight:900;letter-spacing:7px;color:var(--m);
+  text-shadow:0 0 20px var(--m),0 0 40px rgba(0,255,65,.3);margin-bottom:4px;}
+.lk-sub{font-family:"Share Tech Mono",monospace;font-size:10px;color:var(--text3);letter-spacing:2.5px;margin-bottom:32px;}
+.lk-iw{position:relative;margin-bottom:14px;}
+.lk-in{width:100%;padding:13px 44px 13px 18px;background:rgba(0,255,65,.04);border:1px solid var(--border);
+  border-radius:4px;color:var(--m);font-family:"Share Tech Mono",monospace;font-size:22px;
+  letter-spacing:10px;text-align:center;outline:none;transition:.25s;}
+.lk-in:focus{border-color:var(--borderBB);box-shadow:0 0 24px rgba(0,255,65,.2),inset 0 0 12px rgba(0,255,65,.05);}
+.lk-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text3);cursor:pointer;font-size:14px;transition:.2s;}
+.lk-eye:hover{color:var(--m);}
+.lk-btn{width:100%;margin-top:4px;padding:13px;border:1px solid var(--m);border-radius:4px;
+  background:rgba(0,255,65,.09);color:var(--m);font-family:"Orbitron",monospace;
+  font-size:11px;font-weight:700;letter-spacing:4px;cursor:pointer;transition:.25s;text-transform:uppercase;}
+.lk-btn:hover{background:rgba(0,255,65,.18);box-shadow:0 0 24px rgba(0,255,65,.3);transform:translateY(-1px);}
+.lk-err{color:var(--red);font-size:10px;margin-top:10px;min-height:16px;font-family:"Share Tech Mono",monospace;letter-spacing:1px;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.lk-shake{animation:shake .4s ease;}
+
+/* APP ═══════════════════════════════════ */
+#app{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:2;}
+#app.show{display:flex;}
+
+/* TOP BAR ══════════════════════════════ */
+#topbar{height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px 0 0;background:rgba(1,13,4,.97);border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:200;backdrop-filter:blur(24px);flex-shrink:0;}
+#topbar::after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--m),var(--cyan),var(--m),transparent);opacity:.5;}
+.tb-brand{width:64px;height:56px;display:flex;align-items:center;justify-content:center;
+  border-right:1px solid var(--border);flex-shrink:0;}
+.tb-logo-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;}
+.tb-logo-txt{font-family:"Orbitron",monospace;font-size:13px;font-weight:900;letter-spacing:3px;
+  color:var(--m);text-shadow:0 0 14px var(--m);white-space:nowrap;}
+.tb-logo-sub{font-family:"Share Tech Mono",monospace;font-size:8px;color:var(--text3);letter-spacing:3px;white-space:nowrap;}
+.tb-stats{flex:1;display:flex;align-items:center;gap:8px;padding:0 24px;overflow:hidden;}
+.tbs{display:flex;align-items:center;gap:8px;padding:6px 14px;
+  background:var(--panel);border:1px solid var(--border);border-radius:4px;transition:.2s;}
+.tbs:hover{border-color:var(--borderB);background:var(--panel2);}
+.tbs-v{font-family:"Share Tech Mono",monospace;font-size:13px;font-weight:700;}
+.tbs-l{font-size:9px;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;}
+.tbs-sep{width:1px;height:20px;background:var(--border);}
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.cpill{display:flex;align-items:center;gap:7px;padding:6px 14px;border:1px solid var(--border);
+  border-radius:20px;font-size:10px;font-family:"Share Tech Mono",monospace;color:var(--text2);}
+.cdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.cdot.on{background:var(--m);box-shadow:0 0 8px var(--m);animation:blink 2s ease-in-out infinite;}
+.cdot.off{background:var(--red);}
+.cdot.cn{background:var(--gold);animation:blink .8s ease-in-out infinite;}
+
+/* BUTTONS ══════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:4px;
+  cursor:pointer;font-size:11px;font-weight:700;border:1px solid;transition:all .2s;
+  white-space:nowrap;font-family:"Rajdhani",sans-serif;letter-spacing:.8px;text-transform:uppercase;position:relative;overflow:hidden;}
+.btn::after{content:"";position:absolute;inset:0;opacity:0;transition:.2s;background:rgba(255,255,255,.05);}
+.btn:hover::after{opacity:1;}
+.btn:hover{transform:translateY(-1px);}
+.btn:active{transform:translateY(0);}
+.bp{background:rgba(0,255,65,.1);border-color:rgba(0,255,65,.45);color:var(--m);}
+.bp:hover{background:rgba(0,255,65,.18);box-shadow:0 0 16px rgba(0,255,65,.25),0 4px 12px rgba(0,0,0,.3);}
+.bg2{background:transparent;border-color:var(--border);color:var(--text2);}
+.bg2:hover{border-color:var(--borderB);color:var(--text);background:rgba(0,255,65,.05);}
+.bd{background:rgba(255,34,85,.09);border-color:rgba(255,34,85,.35);color:var(--red);}
+.bd:hover{background:rgba(255,34,85,.18);box-shadow:0 0 14px rgba(255,34,85,.2);}
+.bw{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.35);color:var(--gold);}
+.bw:hover{background:rgba(255,215,0,.16);box-shadow:0 0 14px rgba(255,215,0,.2);}
+.bpu{background:rgba(0,245,212,.08);border-color:rgba(0,245,212,.35);color:var(--cyan);}
+.bpu:hover{background:rgba(0,245,212,.16);}
+.bsm{padding:5px 11px;font-size:10px;}
+.bxs{padding:4px 9px;font-size:10px;}
+.bico{width:32px;height:32px;padding:0;justify-content:center;border-radius:4px;}
+
+/* MENU TRIGGER ════════════════════════ */
+#menu-trigger{width:56px;height:56px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:5px;cursor:pointer;transition:.2s;border-right:1px solid var(--border);flex-shrink:0;}
+#menu-trigger:hover{background:rgba(0,255,65,.07);}
+#menu-trigger span{display:block;width:18px;height:1.5px;background:var(--text3);border-radius:1px;transition:.3s;}
+#menu-trigger:hover span{background:var(--m);box-shadow:0 0 6px var(--m);}
+#menu-trigger.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+#menu-trigger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+#menu-trigger.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+#menu-trigger.open span{background:var(--m);}
+
+/* DRAWER ═══════════════════════════════ */
+#drawer{position:fixed;top:0;left:0;width:270px;height:100vh;
+  background:rgba(1,11,4,.98);border-right:1px solid var(--border);z-index:500;
+  transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;backdrop-filter:blur(24px);overflow-y:auto;}
+#drawer.open{transform:translateX(0);box-shadow:0 0 80px rgba(0,255,65,.12);}
+#dov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:499;display:none;backdrop-filter:blur(3px);}
+#dov.show{display:block;}
+.dr-hdr{padding:18px 20px 14px;border-bottom:1px solid var(--border);}
+.dr-brand{font-family:"Orbitron",monospace;font-size:12px;letter-spacing:4px;color:var(--m);text-shadow:0 0 10px var(--m);}
+.dr-ver{font-family:"Share Tech Mono",monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-top:3px;}
+.dr-sect{padding:14px 18px 4px;font-family:"Share Tech Mono",monospace;font-size:8px;
+  letter-spacing:3px;color:var(--text3);text-transform:uppercase;border-top:1px solid rgba(0,255,65,.06);margin-top:4px;}
+.dr-sect:first-of-type{border-top:none;margin-top:0;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 18px 9px 20px;font-size:12px;
+  font-weight:600;color:var(--text2);cursor:pointer;transition:.15s;border-left:2.5px solid transparent;
+  letter-spacing:.5px;text-transform:uppercase;}
+.ni:hover{color:var(--text);background:rgba(0,255,65,.05);border-left-color:rgba(0,255,65,.35);}
+.ni.active{color:var(--m);background:rgba(0,255,65,.08);border-left-color:var(--m);
+  text-shadow:0 0 8px rgba(0,255,65,.35);}
+.ni .nix{width:16px;text-align:center;font-size:12px;flex-shrink:0;color:var(--text3);}
+.ni.active .nix{color:var(--m);}
+.nbg{margin-left:auto;font-size:9px;font-family:"Share Tech Mono",monospace;padding:2px 7px;
+  border-radius:20px;background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.2);color:var(--m);}
+.nbg.r{background:rgba(255,34,85,.1);border-color:rgba(255,34,85,.25);color:var(--red);}
+.dr-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border);}
+.dr-user{display:flex;align-items:center;gap:10px;padding:10px;
+  background:var(--panel);border:1px solid var(--border);border-radius:4px;margin-bottom:10px;}
+.dr-avatar{width:32px;height:32px;border-radius:4px;background:rgba(0,255,65,.15);
+  border:1px solid var(--borderB);display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;}
+.dr-uname{font-size:12px;font-weight:700;color:var(--m);}
+.dr-urole{font-family:"Share Tech Mono",monospace;font-size:9px;color:var(--text3);}
+
+/* MAIN CONTENT ═════════════════════════ */
+#main{flex:1;overflow-y:auto;padding:24px 28px;background:var(--bg);}
+.page{display:none;flex-direction:column;gap:20px;}
+.page.active{display:flex;animation:pgIn .3s ease;}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER ══════════════════════════ */
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;}
+.ph-left{}
+.ph-title{font-family:"Orbitron",monospace;font-size:15px;font-weight:900;letter-spacing:5px;
+  color:var(--m);text-shadow:0 0 16px rgba(0,255,65,.35);display:flex;align-items:center;gap:10px;}
+.ph-title::before{content:"◈";font-size:12px;color:var(--m2);opacity:.7;}
+.ph-sub{font-family:"Share Tech Mono",monospace;font-size:9px;color:var(--text3);
+  letter-spacing:2.5px;margin-top:4px;padding-left:22px;}
+.ph-actions{display:flex;gap:8px;align-items:center;}
+
+/* STAT GRID ════════════════════════════ */
+.sg{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+.sc{background:var(--panel);border:1px solid var(--border);border-radius:4px;padding:18px 16px;
+  position:relative;overflow:hidden;transition:all .3s;cursor:default;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));}
+.sc::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--m),transparent);opacity:.35;}
+.sc::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at top left,rgba(0,255,65,.05) 0%,transparent 65%);}
+.sc:hover{border-color:var(--borderB);background:var(--panel2);box-shadow:var(--shadow-m);transform:translateY(-3px);}
+.sc-label{font-family:"Share Tech Mono",monospace;font-size:8px;letter-spacing:2.5px;
+  color:var(--text3);margin-bottom:10px;text-transform:uppercase;position:relative;z-index:1;}
+.sc-val{font-family:"Orbitron",monospace;font-size:26px;font-weight:900;line-height:1;position:relative;z-index:1;}
+.sc-sub{font-family:"Share Tech Mono",monospace;font-size:9px;margin-top:8px;color:var(--text3);position:relative;z-index:1;}
+.cv-m{color:var(--m);text-shadow:0 0 18px rgba(0,255,65,.5);}
+.cv-c{color:var(--cyan);text-shadow:0 0 18px rgba(0,245,212,.5);}
+.cv-g{color:var(--gold);text-shadow:0 0 18px rgba(255,215,0,.4);}
+.cv-b{color:var(--blue);text-shadow:0 0 18px rgba(0,170,255,.4);}
+.cv-r{color:var(--red);text-shadow:0 0 18px rgba(255,34,85,.4);}
+
+/* CARD ═════════════════════════════════ */
+.card{background:var(--panel);border:1px solid var(--border);border-radius:4px;position:relative;overflow:hidden;}
+.card::before{content:"";position:absolute;top:0;left:0;width:2px;height:100%;
+  background:linear-gradient(180deg,var(--m),transparent 60%);opacity:.5;}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;
+  border-bottom:1px solid var(--border);background:rgba(0,255,65,.02);}
+.ct{font-family:"Orbitron",monospace;font-size:10px;letter-spacing:3.5px;color:var(--m);
+  display:flex;align-items:center;gap:9px;text-shadow:0 0 8px rgba(0,255,65,.25);}
+.ct i,.ct .cti{color:var(--text3);font-size:11px;}
+.cb{padding:18px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+
+/* TABLE ════════════════════════════════ */
+.tw{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{padding:9px 14px;text-align:left;font-family:"Share Tech Mono",monospace;font-size:9px;
+  letter-spacing:2px;color:var(--text3);border-bottom:1px solid var(--border);
+  background:rgba(0,255,65,.025);text-transform:uppercase;white-space:nowrap;font-weight:400;}
+.tbl td{padding:10px 14px;border-bottom:1px solid rgba(0,255,65,.07);vertical-align:middle;font-size:13px;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl tr{transition:background .15s;}
+.tbl tr:hover td{background:rgba(0,255,65,.04);}
+.tbl td:first-child{border-left:2px solid transparent;}
+.tbl tr:hover td:first-child{border-left-color:rgba(0,255,65,.3);}
+.es{padding:40px;text-align:center;color:var(--text3);font-family:"Share Tech Mono",monospace;
+  font-size:10px;letter-spacing:2px;line-height:2;}
+.es i{display:block;font-size:28px;margin-bottom:12px;opacity:.2;}
+
+/* FORM ═════════════════════════════════ */
+.fg{margin-bottom:14px;}
+.fl{display:block;font-family:"Share Tech Mono",monospace;font-size:9px;letter-spacing:2px;
+  color:var(--text3);margin-bottom:6px;text-transform:uppercase;}
+.fc{width:100%;padding:9px 13px;background:rgba(0,255,65,.04);border:1px solid var(--border);
+  border-radius:4px;color:var(--text);font-size:13px;outline:none;font-family:"Rajdhani",sans-serif;
+  transition:.2s;line-height:1.4;}
+.fc:focus{border-color:var(--borderBB);background:rgba(0,255,65,.07);
+  box-shadow:0 0 12px rgba(0,255,65,.08),inset 0 0 8px rgba(0,255,65,.03);}
+.fc::placeholder{color:var(--text3);font-size:12px;}
+select.fc{cursor:pointer;}
+select.fc option{background:var(--bg3);color:var(--text);}
+textarea.fc{resize:vertical;min-height:84px;font-family:"Rajdhani",sans-serif;}
+.fr{display:grid;gap:14px;}
+.c2{grid-template-columns:1fr 1fr;}
+.c3{grid-template-columns:1fr 1fr 1fr;}
+.sw{position:relative;}
+.sw>i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:11px;pointer-events:none;}
+.si{padding-left:30px!important;}
+
+/* BADGES ═══════════════════════════════ */
+.bge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:3px;
+  font-size:9px;font-weight:700;font-family:"Share Tech Mono",monospace;letter-spacing:1px;}
+.bgr{background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.3);color:var(--m);}
+.bgrd{background:rgba(255,34,85,.1);border:1px solid rgba(255,34,85,.3);color:var(--red);}
+.bggo{background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);color:var(--gold);}
+.bga{background:rgba(0,245,212,.1);border:1px solid rgba(0,245,212,.3);color:var(--cyan);}
+.bgm{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--text3);}
+
+/* TOGGLE ═══════════════════════════════ */
+.tgl{position:relative;width:38px;height:22px;cursor:pointer;display:inline-block;flex-shrink:0;}
+.tgl input{display:none;}
+.tt{position:absolute;inset:0;border-radius:11px;background:var(--bg4);border:1px solid var(--border);transition:.25s;}
+.tgl input:checked~.tt{background:rgba(0,255,65,.2);border-color:var(--m);box-shadow:0 0 8px rgba(0,255,65,.2);}
+.tb2{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--text3);transition:.25s;pointer-events:none;}
+.tgl input:checked~.tb2{transform:translateX(16px);background:var(--m);box-shadow:0 0 8px var(--m);}
+
+/* TABS ═════════════════════════════════ */
+.tr2{display:flex;gap:6px;flex-wrap:wrap;padding:14px 18px 0;}
+.tb3{padding:6px 14px;border-radius:4px;font-family:"Share Tech Mono",monospace;font-size:9px;
+  letter-spacing:1.5px;cursor:pointer;background:transparent;border:1px solid var(--border);
+  color:var(--text3);transition:.2s;text-transform:uppercase;}
+.tb3:hover{background:rgba(0,255,65,.06);border-color:var(--borderB);color:var(--m);}
+.tb3.active{background:rgba(0,255,65,.1);border-color:var(--m);color:var(--m);box-shadow:0 0 10px rgba(0,255,65,.15);}
+
+/* DIVIDER ══════════════════════════════ */
+.dv{height:1px;background:linear-gradient(90deg,var(--border),transparent);margin:16px 0;}
+
+/* INFO BOX ═════════════════════════════ */
+.ib{padding:10px 14px;background:rgba(0,255,65,.04);border:1px solid var(--border);
+  border-radius:4px;font-family:"Share Tech Mono",monospace;font-size:9px;
+  color:var(--text2);letter-spacing:.5px;line-height:1.7;}
+.ib.warn{background:rgba(255,215,0,.04);border-color:rgba(255,215,0,.2);color:var(--gold);}
+
+/* SUB CHIPS ════════════════════════════ */
+.sc2{display:inline-flex;align-items:center;padding:2px 7px;border-radius:3px;font-size:10px;
+  border:1px solid rgba(0,255,65,.2);color:var(--m);background:rgba(0,255,65,.07);margin:1px;
+  font-family:"Share Tech Mono",monospace;}
+
+/* COIN CELL ════════════════════════════ */
+.ccell{font-family:"Share Tech Mono",monospace;font-weight:700;color:var(--gold);}
+
+/* PRODUCT BENEFIT CHIP ═════════════════ */
+.pben{display:inline-flex;align-items:center;padding:1px 6px;border-radius:2px;font-size:9px;
+  color:var(--m2);background:rgba(0,255,65,.06);border:1px solid rgba(0,255,65,.15);
+  margin:1px;font-family:"Rajdhani",sans-serif;letter-spacing:.3px;}
+
+/* BANNER ITEM ══════════════════════════ */
+.bi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:4px;
+  background:rgba(0,255,65,.03);border:1px solid var(--border);margin-bottom:8px;transition:.2s;}
+.bi:hover{border-color:var(--borderB);background:var(--panel2);}
+.bt{width:64px;height:38px;object-fit:cover;border-radius:3px;
+  background:var(--bg4);flex-shrink:0;border:1px solid var(--border);}
+.bu{flex:1;font-size:10px;color:var(--text2);word-break:break-all;font-family:"Share Tech Mono",monospace;line-height:1.5;}
+.bi-num{font-family:"Orbitron",monospace;font-size:10px;color:var(--text3);width:20px;text-align:center;flex-shrink:0;}
+
+/* CATEGORY ITEM ════════════════════════ */
+.ci{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:4px;
+  background:rgba(0,255,65,.03);border:1px solid var(--border);margin-bottom:8px;transition:.2s;}
+.ci:hover{border-color:var(--borderB);background:var(--panel2);}
+.cib{width:32px;height:32px;border-radius:4px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0;}
+
+/* REDEEM ITEM ══════════════════════════ */
+.ri{padding:14px 16px;background:rgba(0,255,65,.03);border:1px solid var(--border);
+  border-radius:4px;margin-bottom:10px;transition:.2s;}
+.ri:hover{border-color:var(--borderB);}
+
+/* MODAL ════════════════════════════════ */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);
+  z-index:800;display:none;align-items:center;justify-content:center;}
+.mo.open{display:flex;}
+.modal{background:var(--bg3);border:1px solid var(--borderB);border-radius:6px;
+  width:90%;overflow:hidden;max-height:90vh;display:flex;flex-direction:column;
+  box-shadow:0 0 60px rgba(0,255,65,.12),0 24px 60px rgba(0,0,0,.6);}
+.modal::before{content:"";position:absolute;top:0;left:0;width:2px;height:100%;
+  background:linear-gradient(180deg,var(--m),transparent 60%);}
+.msm{max-width:440px;}
+.mmd{max-width:580px;}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+  border-bottom:1px solid var(--border);background:rgba(0,255,65,.03);}
+.mt{font-family:"Orbitron",monospace;font-size:10px;letter-spacing:3px;color:var(--m);}
+.mbody{padding:20px;overflow-y:auto;flex:1;}
+.mf{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;
+  gap:8px;background:rgba(0,255,65,.02);}
+
+/* CONFIRM ══════════════════════════════ */
+.co{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:none;
+  align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.co.open{display:flex;}
+.cbox{background:var(--bg3);border:1px solid rgba(255,34,85,.4);border-radius:6px;
+  padding:32px;width:400px;text-align:center;box-shadow:0 0 40px rgba(255,34,85,.1);}
+.cbox::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--red),transparent);}
+.cico{font-size:36px;margin-bottom:14px;}
+.cttl{font-family:"Orbitron",monospace;font-size:12px;letter-spacing:3px;color:var(--red);margin-bottom:8px;}
+.cmsg{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.7;}
+.cbtns{display:flex;gap:10px;justify-content:center;}
+
+/* TOAST ════════════════════════════════ */
+#tc{position:fixed;top:68px;right:20px;z-index:9998;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+.toast{padding:11px 16px;border-radius:4px;font-size:11px;font-weight:700;border:1px solid;
+  font-family:"Share Tech Mono",monospace;letter-spacing:1px;
+  opacity:0;transform:translateX(20px);transition:all .28s cubic-bezier(.4,0,.2,1);
+  max-width:320px;backdrop-filter:blur(10px);}
+.toast.show{opacity:1;transform:translateX(0);}
+.toast.success{background:rgba(0,255,65,.12);border-color:rgba(0,255,65,.4);color:var(--m);}
+.toast.error{background:rgba(255,34,85,.12);border-color:rgba(255,34,85,.4);color:var(--red);}
+.toast.info{background:rgba(0,245,212,.08);border-color:rgba(0,245,212,.35);color:var(--cyan);}
+.toast.warning{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.35);color:var(--gold);}
+
+/* MISC ═════════════════════════════════ */
+.sl2{max-height:360px;overflow-y:auto;}
+.prog{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:6px;}
+.pf{height:100%;border-radius:2px;transition:width .8s ease;}
+.ccell{font-family:"Share Tech Mono",monospace;font-weight:700;color:var(--gold);}
+.gcS{color:var(--gold)!important;}.gcA{color:var(--cyan)!important;}.gcB{color:var(--m)!important;}.gcC{color:var(--text3)!important;}
+.mnm{font-family:"Share Tech Mono",monospace;font-size:11px;color:var(--text3);}
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+<div class="glow-tl"></div>
+<div class="glow-br"></div>
+
+<!-- TOAST -->
+<div id="tc"></div>
+
+<!-- CONFIRM -->
+<div class="co" id="confOvl">
+  <div class="cbox" style="position:relative;">
+    <div class="cico" id="cico">⚠</div>
+    <div class="cttl" id="cttl">KONFIRMASI</div>
+    <div class="cmsg" id="cmsg"></div>
+    <div class="cbtns">
+      <button class="btn bg2" onclick="cancelConf()"><i class="fa fa-ban"></i> Batal</button>
+      <button class="btn bd" id="cok"><i class="fa fa-check"></i> Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="ls">
+  <div class="lk" id="lbox">
+    <span class="lk-hex">⬡</span>
+    <div class="lk-title">UNO-STOREZZ</div>
+    <div class="lk-sub">// ADMIN PANEL ACCESS //</div>
+    <div class="lk-iw">
+      <input class="lk-in" id="lpass" type="password" placeholder="••••••" maxlength="12" autocomplete="off">
+      <span class="lk-eye" onclick="toggleEye()"><i class="fa fa-eye" id="eico"></i></span>
+    </div>
+    <button class="lk-btn" onclick="doLogin()">◈ &nbsp; AUTHENTICATE &nbsp; ◈</button>
+    <div class="lk-err" id="lerr"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<!-- Edit Member -->
+<div class="mo" id="mEM">
+  <div class="modal mmd" style="position:relative;">
+    <div class="mh"><div class="mt">◈ EDIT MEMBER</div><button class="btn bg2 bxs" onclick="closeM('mEM')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Username</div><input class="fc" id="em-name" disabled style="color:var(--text2)"></div>
+        <div class="fg"><div class="fl">Role</div><select class="fc" id="em-role"><option value="member">Member</option><option value="admin">Admin</option></select></div>
+      </div>
+      <div class="fr c3">
+        <div class="fg"><div class="fl">Koin 🪙</div><input class="fc" id="em-coins" type="number" min="0"></div>
+        <div class="fg"><div class="fl">Total Spent</div><input class="fc" id="em-spent" type="number" min="0"></div>
+        <div class="fg"><div class="fl">Julukan</div><input class="fc" id="em-julukan" placeholder="Kosongkan jika tidak ada"></div>
+      </div>
+      <div class="fg"><div class="fl">Catatan Admin</div><textarea class="fc" id="em-note" rows="2" placeholder="Catatan opsional..."></textarea></div>
+    </div>
+    <div class="mf">
+      <button class="btn bg2 bsm" onclick="resetDevM()"><i class="fa fa-mobile-screen"></i> Reset Device</button>
+      <button class="btn bg2 bsm" onclick="closeM('mEM')">Batal</button>
+      <button class="btn bp bsm" onclick="saveEM()"><i class="fa fa-floppy-disk"></i> Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Subscription -->
+<div class="mo" id="mAS">
+  <div class="modal msm" style="position:relative;">
+    <div class="mh"><div class="mt">◈ TAMBAH SUBSCRIPTION</div><button class="btn bg2 bxs" onclick="closeM('mAS')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fg"><div class="fl">Pilih Member</div><select class="fc" id="as-mem"></select></div>
+      <div class="fg"><div class="fl">Tipe / Nama Produk</div><input class="fc" id="as-type" placeholder="Contoh: Bot FF, Script ML..."></div>
+      <div class="fg"><div class="fl">Durasi Langganan (hari)</div><input class="fc" id="as-days" type="number" min="1" value="30"></div>
+    </div>
+    <div class="mf"><button class="btn bg2 bsm" onclick="closeM('mAS')">Batal</button><button class="btn bp bsm" onclick="saveNewSub()"><i class="fa fa-calendar-plus"></i> Tambah Subs</button></div>
+  </div>
+</div>
+
+<!-- Add / Edit Product -->
+<div class="mo" id="mAP">
+  <div class="modal mmd" style="position:relative;">
+    <div class="mh"><div class="mt" id="mAP-title">◈ TAMBAH PRODUK</div><button class="btn bg2 bxs" onclick="closeM('mAP');window._editProdIdx=null"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Kategori</div><select class="fc" id="ap-cat"></select></div>
+        <div class="fg"><div class="fl">Nama Produk</div><input class="fc" id="ap-name" placeholder="Nama produk..."></div>
+      </div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Harga</div><input class="fc" id="ap-price" placeholder="Contoh: 15K / 15.000"></div>
+        <div class="fg"><div class="fl">URL Gambar (opsional)</div><input class="fc" id="ap-img" placeholder="https://..." oninput="prevApImg()"></div>
+      </div>
+      <div id="ap-imgp" style="display:none;margin-bottom:12px;">
+        <img id="ap-imge" style="max-height:90px;border-radius:4px;border:1px solid var(--borderB);box-shadow:0 0 12px rgba(0,255,65,.1);">
+      </div>
+      <div class="fg">
+        <div class="fl">Benefit / Fitur (satu per baris)</div>
+        <textarea class="fc" id="ap-ben" rows="5" placeholder="Bypass Update&#10;24 Jam Online&#10;Support WhatsApp&#10;Anti Ban Terbaru"></textarea>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn bg2 bsm" onclick="closeM('mAP');window._editProdIdx=null">Batal</button>
+      <button class="btn bp bsm btn-p-save" onclick="saveNewProd()"><i class="fa fa-floppy-disk"></i> Simpan Produk</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Voucher -->
+<div class="mo" id="mAV">
+  <div class="modal msm" style="position:relative;">
+    <div class="mh"><div class="mt">◈ BUAT VOUCHER</div><button class="btn bg2 bxs" onclick="closeM('mAV')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fg"><div class="fl">Kode Voucher</div><input class="fc" id="av-code" placeholder="CONTOH: DISKON20" style="text-transform:uppercase;letter-spacing:3px;font-family:'Share Tech Mono',monospace;font-size:15px;"></div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Tipe Diskon</div><select class="fc" id="av-type"><option value="percent">Persen (%)</option><option value="fixed">Fixed (Rp)</option></select></div>
+        <div class="fg"><div class="fl">Nilai</div><input class="fc" id="av-val" type="number" placeholder="Misal: 10"></div>
+      </div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Maks Penggunaan</div><input class="fc" id="av-max" type="number" value="999"></div>
+        <div class="fg"><div class="fl">Berlaku Hingga</div><input class="fc" id="av-exp" type="date"></div>
+      </div>
+      <div class="fg"><div class="fl">Berlaku Untuk Menu</div><select class="fc" id="av-for"><option value="all">Semua Menu</option><option value="premium">Premium</option><option value="sewa_bot">Sewa Bot</option></select></div>
+    </div>
+    <div class="mf"><button class="btn bg2 bsm" onclick="closeM('mAV')">Batal</button><button class="btn bw bsm" onclick="saveNewVoucher()"><i class="fa fa-ticket"></i> Buat Voucher</button></div>
+  </div>
+</div>
+
+<!-- Add Category -->
+<div class="mo" id="mAC">
+  <div class="modal msm" style="position:relative;">
+    <div class="mh"><div class="mt">◈ TAMBAH KATEGORI MENU</div><button class="btn bg2 bxs" onclick="closeM('mAC')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fr c2">
+        <div class="fg"><div class="fl">ID Unik (huruf kecil, tanpa spasi)</div><input class="fc" id="nc-id" placeholder="bundle" style="font-family:'Share Tech Mono',monospace"></div>
+        <div class="fg"><div class="fl">Nama Tampil</div><input class="fc" id="nc-label" placeholder="Bundle Hemat"></div>
+      </div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Icon / Emoji</div><input class="fc" id="nc-icon" placeholder="🎁" style="font-size:20px;text-align:center"></div>
+        <div class="fg"><div class="fl">Warna Aksen</div><input class="fc" id="nc-color" type="color" value="#00ff41" style="height:42px;cursor:pointer;padding:4px;"></div>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg2 bsm" onclick="closeM('mAC')">Batal</button><button class="btn bp bsm" onclick="saveNewCat()"><i class="fa fa-folder-plus"></i> Tambah Kategori</button></div>
+  </div>
+</div>
+
+<!-- Add Gacha Prize -->
+<div class="mo" id="mAG">
+  <div class="modal msm" style="position:relative;">
+    <div class="mh"><div class="mt">◈ TAMBAH HADIAH GACHA</div><button class="btn bg2 bxs" onclick="closeM('mAG')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fg"><div class="fl">Nama Hadiah</div><input class="fc" id="gp-name" placeholder="Contoh: Perpanjang Subs 7 Hari"></div>
+      <div class="fr c3">
+        <div class="fg"><div class="fl">Tipe</div><select class="fc" id="gp-type"><option value="subs">Subs</option><option value="koin">Koin</option><option value="spesial">Spesial</option></select></div>
+        <div class="fg"><div class="fl">Nilai (hari/poin)</div><input class="fc" id="gp-val" type="number" min="1" value="7"></div>
+        <div class="fg"><div class="fl">Bobot Kemunculan</div><input class="fc" id="gp-weight" type="number" min="1" value="5"></div>
+      </div>
+      <div class="fg">
+        <div class="fl">Kelas Kelangkaan</div>
+        <select class="fc" id="gp-class">
+          <option value="C">◌ Class C — Common (Sering Muncul)</option>
+          <option value="B">◎ Class B — Rare</option>
+          <option value="A">◈ Class A — Epic</option>
+          <option value="S">★ Class S — Legendary (Langka)</option>
+        </select>
+      </div>
+    </div>
+    <div class="mf"><button class="btn bg2 bsm" onclick="closeM('mAG')">Batal</button><button class="btn bpu bsm" onclick="saveNewGacha()"><i class="fa fa-dice"></i> Tambah Hadiah</button></div>
+  </div>
+</div>
+
+<!-- DRAWER OVERLAY -->
+<div id="dov" onclick="closeDrawer()"></div>
+
+<!-- DRAWER -->
+<div id="drawer">
+  <div class="dr-hdr">
+    <div class="dr-brand">◈ UNO-STOREZZ</div>
+    <div class="dr-ver">// ADMIN PANEL v3.0 //</div>
+  </div>
+
+  <div class="dr-sect">Overview</div>
+  <div class="ni active" data-p="overview"><span class="nix"><i class="fa fa-chart-pie"></i></span>Dashboard</div>
+
+  <div class="dr-sect">Data Member</div>
+  <div class="ni" data-p="members"><span class="nix"><i class="fa fa-users"></i></span>Members<span class="nbg" id="nb-m">0</span></div>
+  <div class="ni" data-p="subs"><span class="nix"><i class="fa fa-calendar-check"></i></span>Subscriptions<span class="nbg" id="nb-s">0</span></div>
+  <div class="ni" data-p="lb"><span class="nix"><i class="fa fa-trophy"></i></span>Leaderboard</div>
+
+  <div class="dr-sect">Konten Store</div>
+  <div class="ni" data-p="products"><span class="nix"><i class="fa fa-box"></i></span>Produk & Harga<span class="nbg" id="nb-p">0</span></div>
+  <div class="ni" data-p="banners"><span class="nix"><i class="fa fa-images"></i></span>Banner Slider</div>
+  <div class="ni" data-p="cats"><span class="nix"><i class="fa fa-th-large"></i></span>Menu Kategori</div>
+  <div class="ni" data-p="media"><span class="nix"><i class="fa fa-photo-film"></i></span>BG Video & Musik</div>
+
+  <div class="dr-sect">Fitur Store</div>
+  <div class="ni" data-p="vouchers"><span class="nix"><i class="fa fa-ticket"></i></span>Voucher<span class="nbg" id="nb-v">0</span></div>
+  <div class="ni" data-p="gacha"><span class="nix"><i class="fa fa-dice"></i></span>Gacha Prizes<span class="nbg" id="nb-g">0</span></div>
+  <div class="ni" data-p="redeem"><span class="nix"><i class="fa fa-gift"></i></span>Redeem Config</div>
+  <div class="ni" data-p="payment"><span class="nix"><i class="fa fa-credit-card"></i></span>Pembayaran</div>
+
+  <div class="dr-sect">Aktivitas</div>
+  <div class="ni" data-p="chat"><span class="nix"><i class="fa fa-comments"></i></span>Chat Log<span class="nbg r" id="nb-c">0</span></div>
+  <div class="ni" data-p="logs"><span class="nix"><i class="fa fa-scroll"></i></span>Admin Logs</div>
+
+  <div class="dr-sect">Pengaturan</div>
+  <div class="ni" data-p="settings"><span class="nix"><i class="fa fa-gear"></i></span>Config Toko</div>
+
+  <div class="dr-footer">
+    <div class="dr-user">
+      <div class="dr-avatar">⚡</div>
+      <div><div class="dr-uname">ADMIN</div><div class="dr-urole">// SUPER ACCESS //</div></div>
+    </div>
+    <button class="btn bd bsm" style="width:100%;justify-content:center;" onclick="doLogout()">
+      <i class="fa fa-right-from-bracket"></i> &nbsp; LOGOUT
+    </button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div id="menu-trigger" onclick="toggleDrawer()" title="Menu Navigator">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="tb-logo-box">
+      <div class="tb-logo-txt">UNO-STOREZZ</div>
+      <div class="tb-logo-sub">ADMIN PANEL</div>
+    </div>
+    <div class="tb-stats">
+      <div class="tbs"><span class="tbs-v cv-m" id="hm">—</span><span class="tbs-l">Members</span></div>
+      <div class="tbs-sep"></div>
+      <div class="tbs"><span class="tbs-v cv-c" id="hs2">—</span><span class="tbs-l">Subs Aktif</span></div>
+      <div class="tbs-sep"></div>
+      <div class="tbs"><span class="tbs-v cv-g" id="hc">—</span><span class="tbs-l">Total Koin</span></div>
+      <div class="tbs-sep"></div>
+      <div class="tbs"><span class="tbs-v cv-b" id="hp">—</span><span class="tbs-l">Produk</span></div>
+    </div>
+    <div class="tb-right">
+      <div class="cpill"><div class="cdot cn" id="cdot"></div><span id="cstat">INIT</span></div>
+      <button class="btn bg2 bsm" onclick="refreshAll()"><i class="fa fa-rotate"></i> Sync</button>
+      <button class="btn bp bsm" onclick="publishAll()"><i class="fa fa-cloud-arrow-up"></i> Publish</button>
+      <button class="btn bxs bg2 bico" onclick="exportJSON()" title="Export JSON"><i class="fa fa-download"></i></button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+  <!-- ◈ OVERVIEW ──────────────────────────────── -->
+  <div class="page active" id="page-overview">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">DASHBOARD</div><div class="ph-sub">// SYSTEM STATUS & OVERVIEW //</div></div>
+      <div class="ph-actions">
+        <button class="btn bg2 bsm" onclick="refreshAll()"><i class="fa fa-rotate"></i> Refresh</button>
+        <button class="btn bp bsm" onclick="publishAll()"><i class="fa fa-cloud-arrow-up"></i> Publish All</button>
+      </div>
+    </div>
+    <div class="sg">
+      <div class="sc"><div class="sc-label">TOTAL MEMBERS</div><div class="sc-val cv-m" id="ov-m">0</div><div class="sc-sub">Akun terdaftar</div></div>
+      <div class="sc"><div class="sc-label">ACTIVE SUBS</div><div class="sc-val cv-c" id="ov-s">0</div><div class="sc-sub">Subscription aktif</div></div>
+      <div class="sc"><div class="sc-label">TOTAL KOIN</div><div class="sc-val cv-g" id="ov-c">0</div><div class="sc-sub">Distribusi semua member</div></div>
+      <div class="sc"><div class="sc-label">TOTAL PRODUK</div><div class="sc-val cv-b" id="ov-p">0</div><div class="sc-sub">Semua kategori</div></div>
+      <div class="sc"><div class="sc-label">VOUCHER AKTIF</div><div class="sc-val cv-r" id="ov-v">0</div><div class="sc-sub">Dapat digunakan</div></div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-users"></i>MEMBER TERBARU</div>
+          <button class="btn bg2 bxs" onclick="goto('members')">Semua →</button></div>
+        <div id="ov-rec"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-signal"></i>LEVEL DISTRIBUTION</div></div>
+        <div class="cb" id="ov-lv"></div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-clock"></i>EXPIRE DALAM 7 HARI</div>
+          <span class="bge bggo" id="ov-ecnt">0 subs</span></div>
+        <div class="sl2" id="ov-exp"></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-trophy"></i>TOP 5 KOIN TERTINGGI</div></div>
+        <div id="ov-top"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ◈ MEMBERS ───────────────────────────────── -->
+  <div class="page" id="page-members">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">MEMBERS</div><div class="ph-sub">// KELOLA DATA MEMBER //</div></div>
+      <div class="ph-actions">
+        <div class="sw"><i class="fa fa-search"></i><input type="text" class="fc si" id="msrch" placeholder="Cari username..." oninput="renderM()" style="width:200px"></div>
+        <button class="btn bg2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i> Refresh</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-users"></i>DAFTAR MEMBER</div>
+        <span class="bge bgr" id="nb-m-detail">0 member</span></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr>
+          <th style="width:44px">#</th>
+          <th>Username</th>
+          <th>Level</th>
+          <th>Koin</th>
+          <th>Subs Aktif</th>
+          <th>Bergabung</th>
+          <th>Role</th>
+          <th style="width:90px">Aksi</th>
+        </tr></thead>
+        <tbody id="mtb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ SUBSCRIPTIONS ─────────────────────────── -->
+  <div class="page" id="page-subs">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">SUBSCRIPTIONS</div><div class="ph-sub">// KELOLA LANGGANAN MEMBER //</div></div>
+      <div class="ph-actions">
+        <div class="sw"><i class="fa fa-search"></i><input type="text" class="fc si" id="ssrch" placeholder="Cari member / tipe..." oninput="renderS()" style="width:200px"></div>
+        <button class="btn bp bsm" onclick="openAS()"><i class="fa fa-plus"></i> Tambah Subs</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-calendar-check"></i>LOG SUBSCRIPTION</div></div>
+      <div class="tr2" id="stabs">
+        <button class="tb3 active" onclick="setSF('all',this)">Semua</button>
+        <button class="tb3" onclick="setSF('active',this)">✓ Aktif</button>
+        <button class="tb3" onclick="setSF('expired',this)">✗ Expired</button>
+        <button class="tb3" onclick="setSF('expiring',this)">⚠ Expiring 3 Hari</button>
+      </div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>Member</th><th>Tipe Produk</th><th>Tgl Mulai</th><th>Tgl Expire</th><th>Sisa Hari</th><th>Status</th><th style="width:60px">Aksi</th></tr></thead>
+        <tbody id="stb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ LEADERBOARD ───────────────────────────── -->
+  <div class="page" id="page-lb">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">LEADERBOARD</div><div class="ph-sub">// RANKING KOIN MEMBER //</div></div>
+      <div class="ph-actions"><button class="btn bg2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i> Refresh</button></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-trophy"></i>RANKING FIREBASE</div></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th style="width:60px;text-align:center">Rank</th><th>Username</th><th>Koin</th><th>Level</th><th>Terakhir Update</th><th style="width:60px">Aksi</th></tr></thead>
+        <tbody id="lbtb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ PRODUCTS ──────────────────────────────── -->
+  <div class="page" id="page-products">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">PRODUK & HARGA</div><div class="ph-sub">// KATALOG PRODUK TOKO //</div></div>
+      <div class="ph-actions">
+        <button class="btn bg2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i> Refresh</button>
+        <button class="btn bp bsm" onclick="openAP()"><i class="fa fa-plus"></i> Tambah Produk</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-box"></i>KATALOG PRODUK</div>
+        <span class="bge bgr" id="nb-p-detail">0 produk</span></div>
+      <div class="tr2" id="ptabs" style="padding-bottom:14px;"></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr>
+          <th style="width:44px;text-align:center">#</th>
+          <th>Nama Produk</th>
+          <th style="width:120px">Harga</th>
+          <th style="width:80px;text-align:center">Gambar</th>
+          <th style="width:100px">Benefit</th>
+          <th style="width:140px">Aksi</th>
+        </tr></thead>
+        <tbody id="ptb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ BANNERS ───────────────────────────────── -->
+  <div class="page" id="page-banners">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">BANNER SLIDER</div><div class="ph-sub">// GAMBAR BANNER HALAMAN UTAMA //</div></div>
+      <div class="ph-actions">
+        <button class="btn bp bsm" onclick="pubBanners()"><i class="fa fa-cloud-arrow-up"></i> Publish Banner</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-images"></i>DAFTAR BANNER</div></div>
+        <div class="cb">
+          <div class="ib" style="margin-bottom:14px;">💡 Gunakan URL gambar dari GitHub, imgbb, atau catbox.moe. Ukuran ideal: 800 × 300px.</div>
+          <div id="blist"></div>
+          <div class="dv"></div>
+          <div class="fg">
+            <div class="fl">Tambah Banner Baru — Masukkan URL Gambar</div>
+            <div style="display:flex;gap:8px;">
+              <input class="fc" id="nb-url" placeholder="https://raw.githubusercontent.com/... atau https://i.ibb.co/...">
+              <button class="btn bp bsm" onclick="addBanner()" style="flex-shrink:0;"><i class="fa fa-plus"></i> Tambah</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-eye"></i>PREVIEW BANNER</div></div>
+        <div class="cb" id="bprev">
+          <div class="es"><i class="fa fa-image"></i>KLIK IKON PREVIEW<br>PADA BANNER DI KIRI</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ◈ CATEGORIES ────────────────────────────── -->
+  <div class="page" id="page-cats">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">MENU KATEGORI</div><div class="ph-sub">// KELOLA TAB MENU TOKO //</div></div>
+      <div class="ph-actions">
+        <button class="btn bg2 bsm" onclick="saveMenuOrd()"><i class="fa fa-floppy-disk"></i> Simpan Urutan</button>
+        <button class="btn bp bsm" onclick="openM('mAC')"><i class="fa fa-plus"></i> Tambah Kategori</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-th-large"></i>URUTAN KATEGORI</div>
+          <span class="bge bgr"><span id="catcnt">0</span> kategori</span></div>
+        <div class="cb"><div id="catlist"></div></div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-circle-info"></i>PANDUAN PENGGUNAAN</div></div>
+        <div class="cb">
+          <div class="ib" style="margin-bottom:10px;">Kategori ditampilkan sebagai tab di halaman toko. Gunakan tombol ↑↓ untuk mengubah urutan, lalu klik <b>Simpan Urutan</b>.</div>
+          <div class="ib warn">⚠ Kategori default (sewa, premium, script, lainnya) tidak dapat dihapus, hanya bisa diubah urutannya.</div>
+          <div class="dv"></div>
+          <div class="ib">Setelah mengubah urutan atau menambah kategori, klik <b>Publish All</b> di header agar perubahan tampil ke user.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ◈ MEDIA ─────────────────────────────────── -->
+  <div class="page" id="page-media">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">BG VIDEO & MUSIK</div><div class="ph-sub">// MEDIA LATAR BELAKANG APP //</div></div>
+      <div class="ph-actions">
+        <button class="btn bp bsm" onclick="saveMedia()"><i class="fa fa-floppy-disk"></i> Simpan & Publish</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-video"></i>BACKGROUND VIDEO</div></div>
+        <div class="cb">
+          <div class="ib" style="margin-bottom:14px;">💡 URL video MP4 untuk latar belakang app. Upload ke GitHub atau Google Drive (direct link).</div>
+          <div class="fg"><div class="fl">URL Video MP4</div><input class="fc" id="cfg-vid" placeholder="https://raw.githubusercontent.com/user/repo/main/video.mp4" oninput="prevVid()"></div>
+          <div id="vidp" style="display:none;margin-top:10px;">
+            <video id="vide" controls muted style="width:100%;border-radius:4px;border:1px solid var(--borderB);max-height:160px;box-shadow:0 0 14px rgba(0,255,65,.1);"></video>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-music"></i>BACKGROUND MUSIK</div></div>
+        <div class="cb">
+          <div class="ib" style="margin-bottom:14px;">💡 URL file audio MP3 untuk musik latar. Upload ke catbox.moe atau hosting audio lain.</div>
+          <div class="fg"><div class="fl">URL Audio MP3</div><input class="fc" id="cfg-mus" placeholder="https://files.catbox.moe/xxxxx.mp3" oninput="prevMus()"></div>
+          <div id="musp" style="display:none;margin-top:10px;">
+            <audio id="muse" controls style="width:100%;"></audio>
+          </div>
+          <div class="dv"></div>
+          <div class="fg"><div class="fl">Nomor WhatsApp Admin (dengan kode negara)</div><input class="fc" id="cfg-wa" placeholder="Contoh: 6283856xxxxxx" style="font-family:'Share Tech Mono',monospace"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ◈ VOUCHERS ──────────────────────────────── -->
+  <div class="page" id="page-vouchers">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">VOUCHER</div><div class="ph-sub">// KODE DISKON PELANGGAN //</div></div>
+      <div class="ph-actions">
+        <button class="btn bg2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i> Refresh</button>
+        <button class="btn bw bsm" onclick="openM('mAV')"><i class="fa fa-ticket"></i> Buat Voucher</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-ticket"></i>DAFTAR VOUCHER</div></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>Kode</th><th>Tipe</th><th>Nilai Diskon</th><th>Maks Pakai</th><th>Sudah Dipakai</th><th>Berlaku Hingga</th><th>Untuk Menu</th><th>Status</th><th style="width:60px">Aksi</th></tr></thead>
+        <tbody id="vtb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ GACHA ─────────────────────────────────── -->
+  <div class="page" id="page-gacha">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">GACHA PRIZES</div><div class="ph-sub">// KONFIGURASI HADIAH GACHA //</div></div>
+      <div class="ph-actions">
+        <button class="btn bg2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i></button>
+        <button class="btn bd bsm" onclick="confDelAll('gacha')"><i class="fa fa-trash"></i> Hapus Semua</button>
+        <button class="btn bpu bsm" onclick="openM('mAG')"><i class="fa fa-plus"></i> Tambah Hadiah</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-dice"></i>PRIZE POOL</div>
+        <span class="bge bgm" id="nb-g-detail">0 hadiah</span></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th style="width:44px;text-align:center">#</th><th>Nama Hadiah</th><th>Tipe</th><th>Nilai</th><th>Kelas</th><th style="width:80px">Bobot</th><th style="width:120px">Aksi</th></tr></thead>
+        <tbody id="gtb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ REDEEM ────────────────────────────────── -->
+  <div class="page" id="page-redeem">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">REDEEM CONFIG</div><div class="ph-sub">// PENGATURAN PENUKARAN KOIN //</div></div>
+      <div class="ph-actions">
+        <button class="btn bp bsm" onclick="saveRdFb()"><i class="fa fa-cloud-arrow-up"></i> Simpan & Publish</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-gift"></i>ITEM REDEEM</div></div>
+      <div class="cb" id="rdlist"></div>
+    </div>
+  </div>
+
+  <!-- ◈ PAYMENT ───────────────────────────────── -->
+  <div class="page" id="page-payment">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">PEMBAYARAN</div><div class="ph-sub">// INFORMASI REKENING & METODE //</div></div>
+      <div class="ph-actions">
+        <button class="btn bp bsm" onclick="savePay()"><i class="fa fa-floppy-disk"></i> Simpan & Publish</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-credit-card"></i>INFO REKENING</div></div>
+        <div class="cb">
+          <div class="fg"><div class="fl">Nomor Rekening / Nomor HP</div><input class="fc" id="pay-num" placeholder="Contoh: 0823-2615-xxxx" style="font-family:'Share Tech Mono',monospace;font-size:15px;letter-spacing:1px;"></div>
+          <div class="fg"><div class="fl">Nama Pemilik Rekening</div><input class="fc" id="pay-name" placeholder="a.n UNO-STOREZZ"></div>
+          <div class="fg"><div class="fl">URL Gambar QR Code Pembayaran</div><input class="fc" id="pay-qr" placeholder="https://..." oninput="prevQR()"></div>
+          <div id="qrwrap" style="display:none;margin-top:8px;"><img id="qrimg" style="max-height:100px;border-radius:4px;border:1px solid var(--borderB);"></div>
+          <div class="dv"></div>
+          <div class="fl" style="margin-bottom:14px;">METODE PEMBAYARAN YANG DITERIMA</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+              <label class="tgl"><input type="checkbox" id="pay-dana"><div class="tt"></div><div class="tb2"></div></label>
+              <div><div style="font-size:13px;font-weight:700;color:var(--text)">DANA</div><div class="mnm">Transfer via aplikasi DANA</div></div>
+            </label>
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+              <label class="tgl"><input type="checkbox" id="pay-gopay"><div class="tt"></div><div class="tb2"></div></label>
+              <div><div style="font-size:13px;font-weight:700;color:var(--text)">GoPay</div><div class="mnm">Transfer via GoPay / Gojek</div></div>
+            </label>
+            <label style="display:flex;align-items:center;gap:12px;cursor:pointer;">
+              <label class="tgl"><input type="checkbox" id="pay-ovo"><div class="tt"></div><div class="tb2"></div></label>
+              <div><div style="font-size:13px;font-weight:700;color:var(--text)">OVO</div><div class="mnm">Transfer via OVO</div></div>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-qrcode"></i>PREVIEW QR CODE</div></div>
+        <div class="cb" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:28px;">
+          <img id="qrbig" style="max-width:200px;border-radius:6px;border:1px solid var(--borderB);box-shadow:0 0 24px rgba(0,255,65,.12);" onerror="this.style.display='none'">
+          <div class="ib" style="text-align:center;width:100%;padding:14px;line-height:2.5;">
+            <div style="font-family:'Orbitron',monospace;font-size:13px;color:var(--m)" id="payname2">—</div>
+            <div style="font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--text);letter-spacing:1px;" id="paynum2">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ◈ CHAT ──────────────────────────────────── -->
+  <div class="page" id="page-chat">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">CHAT LOG</div><div class="ph-sub">// MONITOR PESAN MEMBER //</div></div>
+      <div class="ph-actions">
+        <div class="sw"><i class="fa fa-search"></i><input type="text" class="fc si" id="csrch" placeholder="Cari pengirim / pesan..." oninput="renderC()" style="width:220px"></div>
+        <button class="btn bg2 bsm" onclick="loadChat()"><i class="fa fa-rotate"></i></button>
+        <button class="btn bd bsm" onclick="confDelAll('chat')"><i class="fa fa-trash"></i> Hapus Semua</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-comments"></i>STREAM PESAN</div>
+        <span class="bge bgr" id="nb-c-detail">0 pesan</span></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>Pengirim</th><th>Isi Pesan</th><th>Tipe</th><th>Waktu</th><th style="width:60px">Aksi</th></tr></thead>
+        <tbody id="ctb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ LOGS ──────────────────────────────────── -->
+  <div class="page" id="page-logs">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">ADMIN LOGS</div><div class="ph-sub">// RIWAYAT PERUBAHAN KOIN //</div></div>
+      <div class="ph-actions"><button class="btn bg2 bsm" onclick="loadLogs()"><i class="fa fa-rotate"></i> Refresh</button></div>
+    </div>
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-scroll"></i>LOG TRANSAKSI KOIN</div></div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>Member</th><th>Koin Lama</th><th>Koin Baru</th><th>Selisih</th><th>Oleh Admin</th><th>Alasan Perubahan</th><th>Waktu</th></tr></thead>
+        <tbody id="ltb"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ◈ SETTINGS ──────────────────────────────── -->
+  <div class="page" id="page-settings">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">CONFIG TOKO</div><div class="ph-sub">// PENGATURAN UTAMA TOKO //</div></div>
+      <div class="ph-actions">
+        <button class="btn bp bsm" onclick="saveSett()"><i class="fa fa-floppy-disk"></i> Simpan & Publish</button>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-store"></i>IDENTITAS TOKO</div></div>
+        <div class="cb">
+          <div class="fg"><div class="fl">Nama Toko</div><input class="fc" id="cfg-nm" placeholder="UNO-STOREZZ"></div>
+          <div class="fg"><div class="fl">Nomor WhatsApp Admin</div><input class="fc" id="cfg-wa2" placeholder="6283xxxxxxxx" style="font-family:'Share Tech Mono',monospace"></div>
+          <div class="dv"></div>
+          <div class="fg">
+            <div class="fl">Warna Aksen Tema</div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <input type="color" class="fc" id="cfg-acp" value="#00ff41" style="height:42px;width:64px;cursor:pointer;padding:5px;flex-shrink:0;" oninput="document.getElementById('cfg-ach').value=this.value">
+              <input class="fc" id="cfg-ach" placeholder="#00ff41" style="font-family:'Share Tech Mono',monospace" oninput="syncAcc()">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><div class="ct"><i class="fa fa-database"></i>OPERASI DATABASE</div></div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="ib warn" style="margin-bottom:4px;">⚠ Operasi berikut langsung memengaruhi Firebase. Gunakan dengan hati-hati.</div>
+          <button class="btn bp" onclick="publishAll()" style="justify-content:center;padding:10px;"><i class="fa fa-cloud-arrow-up"></i> &nbsp; Publish Semua Data ke Firebase</button>
+          <button class="btn bg2" onclick="exportJSON()" style="justify-content:center;padding:10px;"><i class="fa fa-download"></i> &nbsp; Export Backup Database (JSON)</button>
+          <button class="btn bg2" onclick="refreshAll()" style="justify-content:center;padding:10px;"><i class="fa fa-rotate"></i> &nbsp; Sync Ulang Data dari Firebase</button>
+          <div class="dv"></div>
+          <button class="btn bd" onclick="confDelAll('chat')" style="justify-content:center;padding:10px;"><i class="fa fa-comments-slash"></i> &nbsp; Hapus Semua Pesan Chat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// MATRIX RAIN
+(function(){
+  const c=document.getElementById('rain');
+  if(!c)return;
+  const ctx=c.getContext('2d');
+  function sz(){c.width=window.innerWidth;c.height=window.innerHeight;}
+  sz();window.addEventListener('resize',sz);
+  const ch='アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF◈◉◎⬡⬢▣';
+  const fs=13;let drops;
+  function init(){drops=Array.from({length:Math.floor(c.width/fs)},()=>Math.random()*-50);}
+  init();window.addEventListener('resize',init);
+  function draw(){
+    ctx.fillStyle='rgba(1,13,4,.055)';ctx.fillRect(0,0,c.width,c.height);
+    for(let i=0;i<drops.length;i++){
+      const bright=drops[i]<5;
+      ctx.fillStyle=bright?'#88ffaa':'#00a82a';
+      ctx.font=fs+'px Share Tech Mono,monospace';
+      ctx.fillText(ch[Math.floor(Math.random()*ch.length)],i*fs,drops[i]*fs);
+      if(drops[i]*fs>c.height&&Math.random()>.975)drops[i]=0;
+      drops[i]+=.5;
+    }
+  }
+  setInterval(draw,55);
+})();
+
+// DRAWER
+function toggleDrawer(){
+  const d=document.getElementById('drawer');
+  const o=document.getElementById('dov');
+  const t=document.getElementById('menu-trigger');
+  const isOpen=d.classList.toggle('open');
+  o.classList.toggle('show',isOpen);
+  t.classList.toggle('open',isOpen);
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('dov').classList.remove('show');
+  document.getElementById('menu-trigger').classList.remove('open');
+}
+
+// NAVIGATION
+document.querySelectorAll('.ni[data-p]').forEach(el=>{
+  el.addEventListener('click',function(){goto(this.dataset.p,this);closeDrawer();});
+});
+function goto(p,el){
+  _cp=p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  const pg=document.getElementById('page-'+p);
+  if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');
+  else{const n=document.querySelector('.ni[data-p="'+p+'"]');if(n)n.classList.add('active');}
+  // Scroll to top
+  document.getElementById('main').scrollTop=0;
+  rndCur();
+}
+</script>
+
+<script>
+
+
+const FB='https://uno-storezz-default-rtdb.firebaseio.com';
+const PASS='085257';
+async function fbG(p){const r=await fetch(FB+'/'+p+'.json');if(!r.ok)throw new Error('GET '+p);return r.json();}
+async function fbS(p,d){const r=await fetch(FB+'/'+p+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw new Error('SET '+p);return r.json();}
+async function fbP(p,d){const r=await fetch(FB+'/'+p+'.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw new Error('PATCH '+p);return r.json();}
+async function fbD(p){const r=await fetch(FB+'/'+p+'.json',{method:'DELETE'});if(!r.ok)throw new Error('DEL '+p);return r.json();}
+
+const LVS=[{name:'ROOKIE',emoji:'🥉',min:0,color:'#94a3b8'},{name:'MEMBER',emoji:'🎖️',min:100,color:'#00c8ff'},{name:'VIP',emoji:'💎',min:300,color:'#8b5cf6'},{name:'ELITE',emoji:'🏆',min:700,color:'#f59e0b'},{name:'LEGEND',emoji:'👑',min:1500,color:'#ef4444'}];
+const CD={sewa:{icon:'🤖',label:'Sewa',color:'#00eaff'},premium:{icon:'👑',label:'Premium',color:'#ffcc00'},script:{icon:'💻',label:'Script',color:'#a855f7'},lainnya:{icon:'📦',label:'Lainnya',color:'#f97316'}};
+const RDD={spin:{cost:50,enabled:true,icon:'🎰',name:'Gacha Spin Gratis',desc:'1x spin gacha tanpa cooldown'},diskon:{cost:100,enabled:true,icon:'💸',name:'Diskon 10%',desc:'Diskon 10% pembelian berikutnya'},subs1:{cost:200,enabled:true,icon:'📅',name:'Subs +1 Hari',desc:'Tambah 1 hari subs aktif'},subs3:{cost:500,enabled:true,icon:'📅',name:'Subs +3 Hari',desc:'Tambah 3 hari subs aktif'},subs7:{cost:1000,enabled:true,icon:'👑',name:'Subs +7 Hari',desc:'Tambah 7 hari subs aktif'}};
+
+function lv(c){for(let i=LVS.length-1;i>=0;i--)if((c||0)>=LVS[i].min)return LVS[i];return LVS[0];}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(n){return Number(n||0).toLocaleString('id-ID');}
+
+let _M={},_K={},_V={},_G=[],_LB={},_CH={},_LG={},_RC=JSON.parse(JSON.stringify(RDD));
+let _sf='all',_pc='sewa',_emk=null,_cp='overview';
+
+// AUTH
+function doLogin(){
+  const p=document.getElementById('lpass').value;
+  if(p===PASS){document.getElementById('ls').style.display='none';document.getElementById('app').classList.add('show');sessionStorage.setItem('ua','1');init();}
+  else{document.getElementById('lerr').textContent='Password salah. Coba lagi.';document.getElementById('lbox').classList.add('lshake');setTimeout(()=>document.getElementById('lbox').classList.remove('lshake'),400);document.getElementById('lpass').value='';}
+}
+function toggleEye(){const i=document.getElementById('lpass');const e=document.getElementById('eico');i.type=i.type==='password'?'text':'password';e.className=i.type==='password'?'fa fa-eye':'fa fa-eye-slash';}
+function doLogout(){sessionStorage.removeItem('ua');document.getElementById('ls').style.display='flex';document.getElementById('app').classList.remove('show');}
+document.getElementById('lpass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// INIT
+async function init(){
+  setConn('cn');
+  try{await loadAll();setConn('on');}
+  catch(e){setConn('off');toast('Gagal konek: '+e.message,'error');}
+}
+function setConn(s){
+  const d=document.getElementById('cdot'),l=document.getElementById('cstat');
+  d.className='cdot '+(s==='on'?'on':s==='off'?'off':'cn');
+  l.textContent=s==='on'?'Connected':s==='off'?'Offline':'Connecting...';
+}
+async function loadAll(){
+  try{
+    const[m,k,v,lb]=await Promise.all([fbG('members'),fbG('konten'),fbG('konten/vouchers'),fbG('leaderboard')]);
+    _M=m||{};_K=k||{};_V=v||{};_LB=lb||{};
+    _G=Array.isArray(_K.gacha)?_K.gacha:[];
+    try{const rc=await fbG('konten/redeemConfig');if(rc&&typeof rc==='object')_RC={...RDD,...rc};}catch(e){}
+    setConn('on');updHdr();updBadge();rndCur();
+  }catch(e){setConn('off');toast('Gagal load: '+e.message,'error');throw e;}
+}
+async function refreshAll(){try{await loadAll();toast('Data diperbarui ✅','success');}catch(e){}}
+
+function gPr(){if(_K.prices)return _K.prices;if(_K.config&&_K.config.prices)return _K.config.prices;return{sewa:[],premium:[],script:[],lainnya:[]};}
+function gCO(){if(_K.config&&_K.config.categoryOrder)return _K.config.categoryOrder;return['sewa','premium','script','lainnya'];}
+function gCM(k){if(_K.config&&_K.config.categoryMeta&&_K.config.categoryMeta[k])return _K.config.categoryMeta[k];return CD[k]||{icon:'📦',label:k,color:'#aaa'};}
+function gBn(){if(_K.banners)return _K.banners;if(_K.config&&_K.config.banners)return _K.config.banners;return[];}
+function sBn(a){if(_K.config)_K.config.banners=a;else _K.banners=a;}
+
+function updHdr(){
+  const ma=Object.values(_M),pr=gPr();let s=0,c=0,p=0;
+  ma.forEach(m=>{c+=(m.coins||0);(m.subs||[]).forEach(x=>{if(isAct(x))s++;});});
+  Object.values(pr).forEach(a=>{if(Array.isArray(a))p+=a.length;});
+  document.getElementById('hm').textContent=ma.length;document.getElementById('hs2').textContent=s;
+  document.getElementById('hc').textContent=fmt(c);document.getElementById('hp').textContent=p;
+}
+function updBadge(){
+  const ma=Object.values(_M),pr=gPr();let s=0,p=0;
+  ma.forEach(m=>(m.subs||[]).forEach(x=>{if(isAct(x))s++;}));
+  Object.values(pr).forEach(a=>{if(Array.isArray(a))p+=a.length;});
+  document.getElementById('nb-m').textContent=ma.length;document.getElementById('nb-s').textContent=s;
+  document.getElementById('nb-p').textContent=p;document.getElementById('nb-v').textContent=Object.keys(_V||{}).length;
+  document.getElementById('nb-g').textContent=_G.length;
+  // Update detail badges in page headers
+  const el_md=document.getElementById('nb-m-detail');if(el_md)el_md.textContent=ma.length+' member';
+  const el_pd=document.getElementById('nb-p-detail');if(el_pd)el_pd.textContent=p+' produk';
+  const el_gd=document.getElementById('nb-g-detail');if(el_gd)el_gd.textContent=_G.length+' hadiah';
+  const el_cd=document.getElementById('nb-c-detail');if(el_cd)el_cd.textContent=Object.keys(_CH||{}).length+' pesan';
+}
+
+// NAV
+document.querySelectorAll('.ni[data-p]').forEach(el=>el.addEventListener('click',function(){goto(this.dataset.p,this);}));
+function goto(p,el){
+  _cp=p;
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  const pg=document.getElementById('page-'+p);if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');else{const n=document.querySelector('[data-p="'+p+'"]');if(n)n.classList.add('active');}
+  rndCur();
+}
+function rndCur(){
+  if(_cp==='overview')rndOV();else if(_cp==='members')renderM();else if(_cp==='subs')renderS();
+  else if(_cp==='lb')rndLB();else if(_cp==='products')rndP();else if(_cp==='banners')rndBn();
+  else if(_cp==='cats')rndCats();else if(_cp==='media')rndMedia();else if(_cp==='vouchers')rndV();
+  else if(_cp==='gacha')rndG();else if(_cp==='redeem')rndRd();else if(_cp==='payment')rndPay();
+  else if(_cp==='chat')loadChat();else if(_cp==='logs')loadLogs();else if(_cp==='settings')rndSett();
+}
+
+// OVERVIEW
+function rndOV(){
+  const ma=Object.values(_M),pr=gPr();let s=0,c=0,p=0;
+  ma.forEach(m=>{c+=(m.coins||0);(m.subs||[]).forEach(x=>{if(isAct(x))s++;});});
+  Object.values(pr).forEach(a=>{if(Array.isArray(a))p+=a.length;});
+  const av=Object.values(_V||{}).filter(v=>!v.expiry||new Date(v.expiry)>new Date()).length;
+  document.getElementById('ov-m').textContent=ma.length;document.getElementById('ov-s').textContent=s;
+  document.getElementById('ov-c').textContent=fmt(c);document.getElementById('ov-p').textContent=p;document.getElementById('ov-v').textContent=av;
+  const srt=[...ma].sort((a,b)=>(b.joinDate||'').localeCompare(a.joinDate||'')).slice(0,7);
+  document.getElementById('ov-rec').innerHTML=srt.length?`<table class="tbl">${srt.map(m=>{const l=lv(m.coins||0);return`<tr><td><b>${esc(m.name)}</b></td><td style="color:${l.color};font-size:11px">${l.emoji} ${l.name}</td><td class="ccell">🪙${fmt(m.coins)}</td><td style="font-size:10px;color:var(--text3)">${m.joinDate||'—'}</td></tr>`;}).join('')}</table>`:'<div class="es"><i class="fa fa-users"></i>Belum ada member</div>';
+  const lc={};LVS.forEach(l=>lc[l.name]=0);ma.forEach(m=>{const l=lv(m.coins||0);lc[l.name]=(lc[l.name]||0)+1;});
+  const mx=Math.max(...Object.values(lc),1);
+  document.getElementById('ov-lv').innerHTML=LVS.map(l=>{const n=lc[l.name]||0,pct=Math.round(n/mx*100);return`<div style="margin-bottom:10px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;"><span style="color:${l.color};font-weight:600">${l.emoji} ${l.name}</span><span style="color:var(--text3)">${n}</span></div><div class="prog"><div class="pf" style="width:${pct}%;background:${l.color};opacity:.7"></div></div></div>`;}).join('');
+  const exp=[];ma.forEach(m=>(m.subs||[]).forEach(x=>{const d=dl(x.expiry);if(d>=0&&d<=7)exp.push({mn:m.name,...x,d});}));exp.sort((a,b)=>a.d-b.d);
+  document.getElementById('ov-ecnt').textContent=exp.length+' subs';
+  document.getElementById('ov-exp').innerHTML=exp.length?`<table class="tbl">${exp.map(x=>`<tr><td><b>${esc(x.mn)}</b></td><td style="font-size:11px">${esc(x.type||'?')}</td><td style="font-size:10px;color:var(--text3)">${x.expiry}</td><td><span class="bge ${x.d<=1?'br':'bgo'}">${x.d}d</span></td></tr>`).join('')}</table>`:'<div class="es"><i class="fa fa-check"></i>Tidak ada yang mau expire</div>';
+  const top=[...ma].sort((a,b)=>(b.coins||0)-(a.coins||0)).slice(0,6);
+  document.getElementById('ov-top').innerHTML=top.length?`<table class="tbl">${top.map((m,i)=>{const l=lv(m.coins||0);return`<tr><td style="width:36px;font-size:14px;text-align:center">${['🥇','🥈','🥉'][i]||'#'+(i+1)}</td><td><b>${esc(m.name)}</b></td><td class="ccell">🪙${fmt(m.coins)}</td><td style="color:${l.color};font-size:11px">${l.name}</td></tr>`;}).join('')}</table>`:'<div class="es"><i class="fa fa-coins"></i>Belum ada data</div>';
+}
+
+// MEMBERS
+function renderM(){
+  const q=(document.getElementById('msrch')?.value||'').toLowerCase();
+  const arr=Object.entries(_M).map(([k,v])=>({...v,_k:k})).filter(m=>!q||(m.name||'').toLowerCase().includes(q)).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  const tb=document.getElementById('mtb');
+  if(!arr.length){tb.innerHTML='<tr><td colspan="8"><div class="es"><i class="fa fa-search"></i>Tidak ada member</div></td></tr>';return;}
+  tb.innerHTML=arr.map((m,i)=>{const l=lv(m.coins||0);const as=(m.subs||[]).filter(s=>isAct(s));const sc=as.length?as.slice(0,2).map(s=>`<span class="sc2">${esc(s.type||'?')}</span>`).join('')+(as.length>2?`<span class="sc2">+${as.length-2}</span>`:''):'<span style="color:var(--text3);font-size:10px">—</span>';
+  return`<tr><td style="color:var(--text3);font-size:11px">${i+1}</td><td><b>${esc(m.name||'?')}</b>${m.julukan?` <span style="color:var(--purple);font-size:10px">(${esc(m.julukan)})</span>`:''}</td><td><span style="color:${l.color};font-size:11px;font-weight:600">${l.emoji} ${l.name}</span></td><td class="ccell">🪙${fmt(m.coins)}</td><td>${sc}</td><td style="font-size:11px;color:var(--text2)">${m.joinDate||'—'}</td><td><span class="bge ${m.role==='admin'?'ba':'bm'}">${m.role||'member'}</span></td><td><div style="display:flex;gap:4px;"><button class="btn bg2 bxs" onclick="openEM2('${esc(m._k)}')"><i class="fa fa-pen"></i></button><button class="btn bd bxs" onclick="delM('${esc(m._k)}','${esc(m.name||'?')}')"><i class="fa fa-trash"></i></button></div></td></tr>`;}).join('');
+}
+function openEM2(k){const m=_M[k];if(!m)return;_emk=k;document.getElementById('em-name').value=m.name||'';document.getElementById('em-coins').value=m.coins||0;document.getElementById('em-role').value=m.role||'member';document.getElementById('em-julukan').value=m.julukan||'';document.getElementById('em-spent').value=m.totalSpent||0;document.getElementById('em-note').value=m.note||'';openM('mEM');}
+async function saveEM(){
+  if(!_emk)return;
+  const coins=parseInt(document.getElementById('em-coins').value)||0,role=document.getElementById('em-role').value,julukan=document.getElementById('em-julukan').value.trim(),spent=parseInt(document.getElementById('em-spent').value)||0,note=document.getElementById('em-note').value.trim(),l=lv(coins);
+  try{await fbP('members/'+_emk,{coins,role,julukan,totalSpent:spent,note});await fbP('leaderboard/'+_emk,{coins,level:l.name,ts:Date.now()});_M[_emk]={..._M[_emk],coins,role,julukan,totalSpent:spent,note};closeM('mEM');renderM();updHdr();updBadge();toast('Member diperbarui ✅','success');}
+  catch(e){toast('Gagal: '+e.message,'error');}
+}
+async function resetDevM(){if(!_emk)return;try{await fbP('members/'+_emk,{deviceId:null,verifyCode:null});_M[_emk].deviceId=null;toast('Device di-reset ✅','success');}catch(e){toast('Gagal','error');}}
+function delM(k,n){conf2(`Hapus member <b>${esc(n)}</b>?`,async()=>{try{await fbD('members/'+k);await fbD('leaderboard/'+k);delete _M[k];delete _LB[k];renderM();updHdr();updBadge();toast('Member dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+
+// SUBS
+function renderS(){
+  const q=(document.getElementById('ssrch')?.value||'').toLowerCase();
+  let all=[];Object.entries(_M).forEach(([k,m])=>(m.subs||[]).forEach((s,i)=>all.push({...s,mn:m.name,mk:k,si:i})));
+  if(_sf==='active')all=all.filter(s=>isAct(s));else if(_sf==='expired')all=all.filter(s=>!isAct(s));else if(_sf==='expiring')all=all.filter(s=>{const d=dl(s.expiry);return d>=0&&d<=3;});
+  if(q)all=all.filter(s=>(s.mn||'').toLowerCase().includes(q)||(s.type||'').toLowerCase().includes(q));
+  all.sort((a,b)=>(a.expiry||'').localeCompare(b.expiry||''));
+  const tb=document.getElementById('stb');
+  if(!all.length){tb.innerHTML='<tr><td colspan="7"><div class="es"><i class="fa fa-calendar-xmark"></i>Tidak ada data</div></td></tr>';return;}
+  tb.innerHTML=all.map(s=>{const act=isAct(s),d=dl(s.expiry);return`<tr><td><b>${esc(s.mn)}</b></td><td>${esc(s.type||'?')}</td><td style="font-size:11px;color:var(--text3)">${s.start||'—'}</td><td style="font-size:11px">${s.expiry||'—'}</td><td style="font-family:'JetBrains Mono';font-size:11px;color:${d<=3?'var(--gold)':'var(--accent)'}">${act?d+'d':'—'}</td><td>${!act?'<span class="bge bm">EXPIRED</span>':d<=3?`<span class="bge bgo">${d}d left</span>`:'<span class="bge bg">AKTIF</span>'}</td><td><button class="btn bd bxs" onclick="delS('${esc(s.mk)}',${s.si})"><i class="fa fa-trash"></i></button></td></tr>`;}).join('');
+}
+function setSF(f,el){_sf=f;document.querySelectorAll('#stabs .tb3').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderS();}
+function openAS(){document.getElementById('as-mem').innerHTML=Object.values(_M).map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join('');openM('mAS');}
+async function saveNewSub(){
+  const mn=document.getElementById('as-mem').value,type=document.getElementById('as-type').value.trim(),days=parseInt(document.getElementById('as-days').value)||30;
+  if(!mn||!type){toast('Isi semua field!','error');return;}
+  const key=Object.keys(_M).find(k=>_M[k].name===mn);if(!key){toast('Member tidak ditemukan!','error');return;}
+  const st=new Date(),ex=new Date(st);ex.setDate(ex.getDate()+days);
+  const ns={type,days,start:st.toLocaleDateString('id-ID'),expiry:ex.toLocaleDateString('id-ID')};
+  const subs=[...(_M[key].subs||[]),ns];
+  try{await fbP('members/'+key,{subs});_M[key].subs=subs;closeM('mAS');renderS();updBadge();toast('Subs ditambahkan ✅','success');}
+  catch(e){toast('Gagal: '+e.message,'error');}
+}
+async function delS(mk,si){const subs=(_M[mk].subs||[]).filter((_,i)=>i!==si);try{await fbP('members/'+mk,{subs});_M[mk].subs=subs;renderS();updBadge();toast('Subs dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}}
+
+// LEADERBOARD
+function rndLB(){
+  const arr=Object.entries(_LB||{}).map(([k,v])=>({...v,_k:k})).sort((a,b)=>(b.coins||0)-(a.coins||0));
+  const tb=document.getElementById('lbtb');
+  if(!arr.length){tb.innerHTML='<tr><td colspan="6"><div class="es"><i class="fa fa-trophy"></i>Belum ada data</div></td></tr>';return;}
+  const ri=['🥇','🥈','🥉'];
+  tb.innerHTML=arr.map((m,i)=>{const l=lv(m.coins||0);const ts=m.ts?new Date(m.ts).toLocaleDateString('id-ID'):'—';return`<tr><td style="font-size:16px;text-align:center">${ri[i]||'#'+(i+1)}</td><td><b>${esc(m.name||'?')}</b></td><td class="ccell">🪙${fmt(m.coins)}</td><td><span style="color:${l.color};font-weight:600;font-size:11px">${l.emoji} ${l.name}</span></td><td style="font-size:11px;color:var(--text3)">${ts}</td><td><button class="btn bd bxs" onclick="delLB('${esc(m._k)}')"><i class="fa fa-trash"></i></button></td></tr>`;}).join('');
+}
+async function delLB(k){try{await fbD('leaderboard/'+k);delete _LB[k];rndLB();toast('Entry dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}}
+
+// PRODUCTS
+function rndP(){
+  const ord=gCO();
+  document.getElementById('ptabs').innerHTML=ord.map(k=>{const m=gCM(k);return`<button class="tb3${k===_pc?' active':''}" onclick="setPCat('${k}',this)">${m.icon} ${m.label}</button>`;}).join('');
+  const prods=(gPr()[_pc]||[]);
+  const tb=document.getElementById('ptb');
+  if(!prods.length){tb.innerHTML='<tr><td colspan="7"><div class="es"><i class="fa fa-box-open"></i><br>BELUM ADA PRODUK<br><small style="font-size:9px;opacity:.6">Klik tombol + Tambah Produk di atas</small></div></td></tr>';return;}
+  tb.innerHTML=prods.map((p,i)=>{
+    const bens=(p.b||[]).slice(0,3).map(b=>`<span class="pben">✓ ${esc(b.text||b)}</span>`).join('');
+    const moreB=(p.b||[]).length>3?`<span class="pben" style="color:var(--text3)">+${(p.b||[]).length-3} lagi</span>`:'';
+    return`<tr>
+      <td style="color:var(--text3);font-family:'Share Tech Mono',monospace;font-size:11px;text-align:center;width:40px;">${String(i+1).padStart(2,'0')}</td>
+      <td>
+        <div style="font-weight:700;font-size:13px;color:var(--text);letter-spacing:.3px">${esc(p.n||'?')}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;">${bens}${moreB}</div>
+      </td>
+      <td style="white-space:nowrap">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:14px;color:var(--gold);font-weight:700;text-shadow:0 0 12px rgba(255,215,0,.4)">${esc(p.p||'—')}</div>
+      </td>
+      <td style="text-align:center">
+        ${p.img?`<img src="${esc(p.img)}" style="height:38px;width:60px;object-fit:cover;border-radius:4px;border:1px solid var(--borderB);box-shadow:0 0 8px rgba(0,255,65,.1);" onerror="this.outerHTML='<span style=\'color:var(--text3);font-size:10px\'>no img</span>'">`:'<span style="color:var(--border);font-size:18px;">◌</span>'}
+      </td>
+      <td>
+        <span class="bge bgm" style="font-size:9px">${(p.b||[]).length} benefit</span>
+      </td>
+      <td>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button class="btn bg2 bxs" onclick="mvP('${_pc}',${i},-1)" title="Naik"><i class="fa fa-arrow-up"></i></button>
+          <button class="btn bg2 bxs" onclick="mvP('${_pc}',${i},1)" title="Turun"><i class="fa fa-arrow-down"></i></button>
+          <button class="btn bxs" style="background:rgba(0,245,212,.08);border-color:rgba(0,245,212,.3);color:var(--cyan)" onclick="editProd('${_pc}',${i})" title="Edit"><i class="fa fa-pen"></i></button>
+          <button class="btn bd bxs" onclick="delP('${_pc}',${i},'${esc(p.n||'?')}')" title="Hapus"><i class="fa fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+function setPCat(c,el){_pc=c;document.querySelectorAll('#ptabs .tb3').forEach(b=>b.classList.remove('active'));el.classList.add('active');rndP();}
+function openAP(){const ord=gCO();document.getElementById('ap-cat').innerHTML=ord.map(k=>{const m=gCM(k);return`<option value="${k}">${m.icon} ${m.label}</option>`;}).join('');document.getElementById('ap-cat').value=_pc;openM('mAP');}
+function prevApImg(){const u=document.getElementById('ap-img').value.trim();const w=document.getElementById('ap-imgp');if(u){document.getElementById('ap-imge').src=u;w.style.display='block';}else w.style.display='none';}
+
+function editProd(cat,idx){
+  const p=gPr()[cat][idx];if(!p)return;
+  document.getElementById('ap-cat').value=cat;
+  document.getElementById('ap-name').value=p.n||'';
+  document.getElementById('ap-price').value=p.p||'';
+  document.getElementById('ap-img').value=p.img||'';
+  document.getElementById('ap-ben').value=(p.b||[]).map(b=>b.text||b).join('\n');
+  if(p.img){document.getElementById('ap-imge').src=p.img;document.getElementById('ap-imgp').style.display='block';}
+  window._editProdCat=cat;window._editProdIdx=idx;
+  document.querySelector('#mAP .mt').textContent='◈ EDIT PRODUK';
+  document.querySelector('#mAP .mf .btn-p-save').textContent='';
+  document.querySelector('#mAP .mf .btn-p-save').innerHTML='<i class="fa fa-floppy-disk"></i> Update';
+  openM('mAP');
+}
+async function saveNewProd(){
+  const cat=document.getElementById('ap-cat').value,name=document.getElementById('ap-name').value.trim(),price=document.getElementById('ap-price').value.trim(),img=document.getElementById('ap-img').value.trim(),br=document.getElementById('ap-ben').value.trim();
+  if(!name||!price){toast('Nama dan harga wajib diisi!','error');return;}
+  const benefits=br?br.split('\n').filter(l=>l.trim()).map(l=>({icon:'fa-solid fa-check',text:l.trim()})):[];
+  const prices=gPr();if(!prices[cat])prices[cat]=[];
+  const isEdit=window._editProdIdx!==undefined&&window._editProdIdx!==null;
+  if(isEdit){prices[cat][window._editProdIdx]={n:name,p:price,b:benefits,img};}
+  else{prices[cat].push({n:name,p:price,b:benefits,img});}
+  try{
+    await fbS('konten/prices',prices);
+    if(_K.config)_K.config.prices=prices;else _K.prices=prices;
+    closeM('mAP');_pc=cat;rndP();updBadge();updHdr();
+    document.getElementById('ap-name').value='';document.getElementById('ap-price').value='';document.getElementById('ap-img').value='';document.getElementById('ap-ben').value='';document.getElementById('ap-imgp').style.display='none';
+    window._editProdIdx=null;window._editProdCat=null;
+    document.querySelector('#mAP .mt').textContent='◈ TAMBAH PRODUK';
+    toast(isEdit?'Produk diperbarui ✅':'Produk ditambahkan ✅','success');
+  }catch(e){toast('Gagal: '+e.message,'error');}
+}
+function delP(cat,idx,name){conf2(`Hapus produk <b>${esc(name)}</b>?`,async()=>{const prices=gPr();prices[cat].splice(idx,1);try{await fbS('konten/prices',prices);if(_K.config)_K.config.prices=prices;else _K.prices=prices;rndP();updBadge();updHdr();toast('Produk dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+async function mvP(cat,idx,dir){const prices=gPr(),arr=prices[cat],ni=idx+dir;if(ni<0||ni>=arr.length)return;[arr[idx],arr[ni]]=[arr[ni],arr[idx]];try{await fbS('konten/prices',prices);if(_K.config)_K.config.prices=prices;else _K.prices=prices;rndP();}catch(e){toast('Gagal','error');}}
+
+// BANNERS
+function rndBn(){
+  const bns=gBn();const el=document.getElementById('blist');
+  el.innerHTML=bns.length?bns.map((u,i)=>`<div class="bi"><img class="bt" src="${esc(u)}" onerror="this.src=''"><div class="bu">${esc(u)}</div><div style="display:flex;gap:4px;flex-shrink:0;"><button class="btn bg2 bxs" onclick="prevBn('${esc(u)}')"><i class="fa fa-eye"></i></button><button class="btn bd bxs" onclick="delBn(${i})"><i class="fa fa-trash"></i></button></div></div>`).join(''):'<div class="es"><i class="fa fa-image"></i>Belum ada banner</div>';
+}
+function addBanner(){const u=document.getElementById('nb-url').value.trim();if(!u){toast('Masukkan URL!','error');return;}const bns=gBn();bns.push(u);sBn(bns);document.getElementById('nb-url').value='';rndBn();toast('Banner ditambahkan. Klik Publish.','info');}
+function delBn(i){const bns=gBn();bns.splice(i,1);sBn(bns);rndBn();}
+function prevBn(u){document.getElementById('bprev').innerHTML=`<img src="${esc(u)}" style="width:100%;border-radius:8px;border:1px solid var(--border);" onerror="this.alt='Gagal load'">`;}
+async function pubBanners(){try{await fbS('konten/banners',gBn());toast('Banner di-publish ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}}
+
+// CATEGORIES
+function rndCats(){
+  const ord=gCO();document.getElementById('catcnt').textContent=ord.length;
+  document.getElementById('catlist').innerHTML=ord.map((k,i)=>{const m=gCM(k);const isDef=!!CD[k];return`<div class="ci"><div class="cib" style="background:${m.color}22;border:1px solid ${m.color}44;">${m.icon}</div><div style="flex:1;"><div style="font-weight:600;font-size:12px">${m.label}</div><div style="font-size:10px;color:var(--text3);font-family:'JetBrains Mono'">${k}</div></div><div style="display:flex;gap:4px;align-items:center;"><button class="btn bg2 bxs" onclick="mvCat('${k}',-1)"><i class="fa fa-arrow-up"></i></button><button class="btn bg2 bxs" onclick="mvCat('${k}',1)"><i class="fa fa-arrow-down"></i></button>${!isDef?`<button class="btn bd bxs" onclick="delCat('${k}','${esc(m.label)}')"><i class="fa fa-trash"></i></button>`:'<span class="bge bm">default</span>'}</div></div>`;}).join('');
+}
+async function saveNewCat(){
+  const id=document.getElementById('nc-id').value.trim().toLowerCase().replace(/\s/g,'_'),label=document.getElementById('nc-label').value.trim(),icon=document.getElementById('nc-icon').value.trim()||'📦',color=document.getElementById('nc-color').value||'#00eaff';
+  if(!id||!label){toast('ID dan label wajib!','error');return;}
+  if(!_K.config)_K.config={};if(!_K.config.categoryMeta)_K.config.categoryMeta={};if(!_K.config.categoryOrder)_K.config.categoryOrder=gCO();if(!_K.config.prices)_K.config.prices=gPr();
+  _K.config.categoryMeta[id]={icon,label,color};if(!_K.config.categoryOrder.includes(id))_K.config.categoryOrder.push(id);if(!_K.config.prices[id])_K.config.prices[id]=[];
+  try{await fbS('konten/config',_K.config);await fbS('konten/prices',_K.config.prices);closeM('mAC');rndCats();rndP();document.getElementById('nc-id').value='';document.getElementById('nc-label').value='';document.getElementById('nc-icon').value='';toast('Kategori ditambahkan ✅','success');}
+  catch(e){toast('Gagal: '+e.message,'error');}
+}
+function mvCat(key,dir){if(!_K.config)_K.config={};if(!_K.config.categoryOrder)_K.config.categoryOrder=gCO();const ord=_K.config.categoryOrder,idx=ord.indexOf(key),ni=idx+dir;if(ni<0||ni>=ord.length)return;[ord[idx],ord[ni]]=[ord[ni],ord[idx]];rndCats();}
+async function saveMenuOrd(){if(!_K.config)_K.config={};_K.config.categoryOrder=gCO();try{await fbS('konten/config',_K.config);toast('Urutan tersimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}}
+function delCat(key,label){const cnt=(gPr()[key]||[]).length;conf2(`Hapus kategori <b>${esc(label)}</b>${cnt>0?`? Ada <b>${cnt} produk</b> yang ikut terhapus!`:'?'}`,async()=>{if(!_K.config)return;if(_K.config.categoryMeta)delete _K.config.categoryMeta[key];if(_K.config.categoryOrder)_K.config.categoryOrder=_K.config.categoryOrder.filter(k=>k!==key);const prices=gPr();delete prices[key];try{await fbS('konten/config',_K.config);await fbS('konten/prices',prices);rndCats();rndP();toast('Kategori dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+
+// MEDIA
+function rndMedia(){const cfg=_K.config||{};document.getElementById('cfg-vid').value=cfg.bg_video||cfg.bgVideo||'';document.getElementById('cfg-mus').value=cfg.bg_music||cfg.bgMusic||'';document.getElementById('cfg-wa').value=cfg.wa_number||'';}
+function prevVid(){const u=document.getElementById('cfg-vid').value.trim();const w=document.getElementById('vidp');if(u){document.getElementById('vide').src=u;w.style.display='block';}else w.style.display='none';}
+function prevMus(){const u=document.getElementById('cfg-mus').value.trim();const w=document.getElementById('musp');if(u){document.getElementById('muse').src=u;w.style.display='block';}else w.style.display='none';}
+async function saveMedia(){const bgv=document.getElementById('cfg-vid').value.trim(),bgm=document.getElementById('cfg-mus').value.trim(),wa=document.getElementById('cfg-wa').value.trim();if(!_K.config)_K.config={};_K.config.bg_video=bgv;_K.config.bg_music=bgm;_K.config.wa_number=wa;try{await fbS('konten/config',_K.config);toast('Media config disimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}}
+
+// VOUCHERS
+function rndV(){
+  const ent=Object.entries(_V||{});const tb=document.getElementById('vtb');
+  if(!ent.length){tb.innerHTML='<tr><td colspan="9"><div class="es"><i class="fa fa-ticket"></i>Belum ada voucher</div></td></tr>';return;}
+  tb.innerHTML=ent.map(([code,v])=>{const exp=v.expiry&&new Date(v.expiry)<new Date();const full=(v.usedCount||0)>=(v.maxUse||999);const act=!exp&&!full;
+  return`<tr><td style="font-family:'JetBrains Mono';font-weight:700;color:var(--gold)">${esc(code)}</td><td><span class="bge ba">${esc(v.type||'?')}</span></td><td style="font-family:'JetBrains Mono';font-weight:700;color:var(--accent)">${v.type==='percent'?v.value+'%':'Rp'+fmt(v.value)}</td><td style="font-family:'JetBrains Mono'">${v.maxUse||'∞'}</td><td style="font-family:'JetBrains Mono';color:${(v.usedCount||0)>0?'var(--gold)':'var(--text3)'}">${v.usedCount||0}</td><td style="font-size:11px;color:var(--text3)">${v.expiry||'—'}</td><td style="font-size:11px">${v.forMenu||'all'}</td><td><span class="bge ${act?'bg':'bm'}">${act?'AKTIF':'NONAKTIF'}</span></td><td><button class="btn bd bxs" onclick="delV('${esc(code)}')"><i class="fa fa-trash"></i></button></td></tr>`;}).join('');
+}
+async function saveNewVoucher(){
+  const code=document.getElementById('av-code').value.trim().toUpperCase(),type=document.getElementById('av-type').value,value=parseFloat(document.getElementById('av-val').value)||0,maxUse=parseInt(document.getElementById('av-max').value)||999,expiry=document.getElementById('av-exp').value,fm=document.getElementById('av-for').value;
+  if(!code||!value){toast('Kode dan nilai wajib!','error');return;}
+  const vd={type,value,maxUse,expiry,usedCount:0,forMenu:fm,createdAt:Date.now()};
+  try{await fbS('konten/vouchers/'+code,vd);_V[code]=vd;closeM('mAV');rndV();updBadge();document.getElementById('av-code').value='';document.getElementById('av-val').value='';toast('Voucher '+code+' dibuat ✅','success');}
+  catch(e){toast('Gagal: '+e.message,'error');}
+}
+function delV(code){conf2(`Hapus voucher <b>${esc(code)}</b>?`,async()=>{try{await fbD('konten/vouchers/'+code);delete _V[code];rndV();updBadge();toast('Voucher dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+
+// GACHA
+function rndG(){
+  const tb=document.getElementById('gtb');const cc={S:'gcS',A:'gcA',B:'gcB',C:'gcC'};
+  if(!_G.length){tb.innerHTML='<tr><td colspan="7"><div class="es"><i class="fa fa-dice"></i>Belum ada hadiah gacha</div></td></tr>';return;}
+  tb.innerHTML=_G.map((g,i)=>`<tr><td style="color:var(--text3);font-size:11px">${i+1}</td><td><b>${esc(g.name||'?')}</b></td><td><span class="bge ba">${esc(g.type||'?')}</span></td><td style="font-family:'JetBrains Mono'">${g.days||0}d</td><td><span class="bge bm ${cc[g.class]||''}">Class ${esc(g.class||'?')}</span></td><td style="font-family:'JetBrains Mono';color:var(--text3)">${g.weight||1}x</td><td><div style="display:flex;gap:4px;"><button class="btn bg2 bxs" onclick="mvG(${i},-1)"><i class="fa fa-arrow-up"></i></button><button class="btn bg2 bxs" onclick="mvG(${i},1)"><i class="fa fa-arrow-down"></i></button><button class="btn bd bxs" onclick="delG(${i},'${esc(g.name||'?')}')"><i class="fa fa-trash"></i></button></div></td></tr>`).join('');
+}
+async function saveNewGacha(){
+  const name=document.getElementById('gp-name').value.trim(),type=document.getElementById('gp-type').value,days=parseInt(document.getElementById('gp-val').value)||7,weight=parseInt(document.getElementById('gp-weight').value)||5,cls=document.getElementById('gp-class').value;
+  if(!name){toast('Nama wajib!','error');return;}_G.push({name,type,days,weight,class:cls});
+  try{await fbS('konten/gacha',_G);closeM('mAG');rndG();updBadge();document.getElementById('gp-name').value='';toast('Hadiah ditambahkan ✅','success');}
+  catch(e){_G.pop();toast('Gagal: '+e.message,'error');}
+}
+async function mvG(idx,dir){const ni=idx+dir;if(ni<0||ni>=_G.length)return;[_G[idx],_G[ni]]=[_G[ni],_G[idx]];try{await fbS('konten/gacha',_G);rndG();}catch(e){[_G[idx],_G[ni]]=[_G[ni],_G[idx]];toast('Gagal','error');}}
+function delG(idx,name){conf2(`Hapus hadiah <b>${esc(name)}</b>?`,async()=>{_G.splice(idx,1);try{await fbS('konten/gacha',_G);rndG();updBadge();toast('Hadiah dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+
+// REDEEM
+function rndRd(){
+  document.getElementById('rdlist').innerHTML=Object.entries(_RC).map(([k,r])=>`<div class="ri"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;"><span style="font-size:20px">${r.icon||'🎁'}</span><div><div style="font-weight:600;font-size:13px">${esc(r.name||k)}</div><div style="font-size:11px;color:var(--text3)">${esc(r.desc||'')}</div></div></div><div style="display:flex;align-items:center;gap:10px;"><label class="tgl"><input type="checkbox" id="re-${k}" ${r.enabled?'checked':''}><div class="tt"></div><div class="tb2"></div></label><span class="bge ${r.enabled?'bg':'bm'}">${r.enabled?'AKTIF':'MATI'}</span></div></div><div style="display:flex;align-items:center;gap:8px;"><span style="font-size:11px;color:var(--text2);white-space:nowrap">Biaya Koin:</span><input type="number" class="fc" id="rc-${k}" value="${r.cost||0}" style="width:100px;font-family:'JetBrains Mono'"><span class="bge bgo">🪙 Koin</span></div></div>`).join('');
+}
+async function saveRdFb(){
+  Object.keys(_RC).forEach(k=>{const i=document.getElementById('rc-'+k),e=document.getElementById('re-'+k);if(i)_RC[k].cost=parseInt(i.value)||_RC[k].cost;if(e)_RC[k].enabled=e.checked;});
+  try{await fbS('konten/redeemConfig',_RC);toast('Redeem config disimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}
+}
+
+// PAYMENT
+function rndPay(){
+  const cfg=_K.config||{},pay=cfg.payment||{};
+  document.getElementById('pay-num').value=pay.accountNumber||cfg.account_number||'';
+  document.getElementById('pay-name').value=pay.accountName||cfg.account_name||'';
+  document.getElementById('pay-qr').value=pay.qrCode||cfg.qr_code||'';
+  document.getElementById('pay-dana').checked=pay.methods?.dana??cfg.methods_dana??true;
+  document.getElementById('pay-gopay').checked=pay.methods?.gopay??cfg.methods_gopay??true;
+  document.getElementById('pay-ovo').checked=pay.methods?.ovo??cfg.methods_ovo??true;
+  const q=pay.qrCode||cfg.qr_code||'';if(q){document.getElementById('qrbig').src=q;document.getElementById('qrwrap').style.display='block';document.getElementById('qrimg').src=q;}
+  document.getElementById('payname2').textContent=pay.accountName||cfg.account_name||'—';
+  document.getElementById('paynum2').textContent=pay.accountNumber||cfg.account_number||'—';
+}
+function prevQR(){const u=document.getElementById('pay-qr').value.trim();if(u){document.getElementById('qrbig').src=u;document.getElementById('qrwrap').style.display='block';document.getElementById('qrimg').src=u;document.getElementById('payname2').textContent=document.getElementById('pay-name').value||'—';document.getElementById('paynum2').textContent=document.getElementById('pay-num').value||'—';}}
+async function savePay(){
+  const num=document.getElementById('pay-num').value.trim(),name=document.getElementById('pay-name').value.trim(),qr=document.getElementById('pay-qr').value.trim(),dana=document.getElementById('pay-dana').checked,gopay=document.getElementById('pay-gopay').checked,ovo=document.getElementById('pay-ovo').checked;
+  if(!_K.config)_K.config={};_K.config.account_number=num;_K.config.account_name=name;_K.config.qr_code=qr;_K.config.methods_dana=dana;_K.config.methods_gopay=gopay;_K.config.methods_ovo=ovo;
+  document.getElementById('payname2').textContent=name||'—';document.getElementById('paynum2').textContent=num||'—';
+  try{await fbS('konten/config',_K.config);toast('Pembayaran disimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}
+}
+
+// CHAT
+async function loadChat(){
+  try{const d=await fbG('chat');_CH=d||{};document.getElementById('nb-c').textContent=Object.keys(_CH).length;renderC();}
+  catch(e){toast('Gagal load chat','error');}
+}
+function renderC(){
+  const q=(document.getElementById('csrch')?.value||'').toLowerCase();
+  let msgs=Object.entries(_CH).map(([k,v])=>({...v,_k:k})).sort((a,b)=>(b.time||0)-(a.time||0));
+  if(q)msgs=msgs.filter(m=>(m.sender||'').toLowerCase().includes(q)||(m.text||'').toLowerCase().includes(q));
+  const tb=document.getElementById('ctb');
+  if(!msgs.length){tb.innerHTML='<tr><td colspan="5"><div class="es"><i class="fa fa-comment-slash"></i>Tidak ada pesan</div></td></tr>';return;}
+  tb.innerHTML=msgs.map(m=>{const isA=m.role==='admin',isI=m.type==='image',time=m.time?new Date(m.time).toLocaleString('id-ID'):(m.timeStr||'—'),txt=isI?'<i class="fa fa-image" style="color:var(--accent)"></i> [Gambar]':esc((m.text||'').substring(0,100));
+  return`<tr><td><b style="color:${isA?'var(--accent)':'inherit'}">${isA?'⚡ ':''}${esc(m.sender||'?')}</b></td><td style="font-size:12px;color:var(--text2);max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${txt}</td><td><span class="bge ${isI?'bpu':'bm'}">${isI?'IMG':'TEXT'}</span></td><td style="font-size:10px;color:var(--text3)">${time}</td><td><button class="btn bd bxs" onclick="delMsg('${esc(m._k)}')"><i class="fa fa-trash"></i></button></td></tr>`;}).join('');
+}
+async function delMsg(k){try{await fbD('chat/'+k);delete _CH[k];document.getElementById('nb-c').textContent=Object.keys(_CH).length;renderC();toast('Pesan dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}}
+
+// LOGS
+async function loadLogs(){
+  try{const d=await fbG('adminLogs');_LG=d||{};rndLogs();}catch(e){toast('Gagal load logs','error');}
+}
+function rndLogs(){
+  const ent=Object.entries(_LG).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,200);
+  const tb=document.getElementById('ltb');
+  if(!ent.length){tb.innerHTML='<tr><td colspan="7"><div class="es"><i class="fa fa-scroll"></i>Belum ada log</div></td></tr>';return;}
+  tb.innerHTML=ent.map(([k,v])=>{const diff=(v.newVal||0)-(v.oldVal||0);const ts=v.ts?new Date(v.ts).toLocaleString('id-ID'):'—';
+  return`<tr><td><b>${esc(v.member||'?')}</b></td><td style="font-family:'JetBrains Mono'">${v.oldVal??'?'}</td><td style="font-family:'JetBrains Mono'">${v.newVal??'?'}</td><td style="font-family:'JetBrains Mono';color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}${diff}</td><td style="color:var(--accent)">${esc(v.admin||'?')}</td><td style="font-size:11px;color:var(--text2)">${esc(v.reason||'—')}</td><td style="font-size:10px;color:var(--text3)">${ts}</td></tr>`;}).join('');
+}
+
+// SETTINGS
+function rndSett(){const cfg=_K.config||{};document.getElementById('cfg-nm').value=cfg.store_name||'UNO-STOREZZ';document.getElementById('cfg-wa2').value=cfg.wa_number||'';document.getElementById('cfg-acp').value=cfg.accent_color||'#00eaff';document.getElementById('cfg-ach').value=cfg.accent_color||'#00eaff';}
+function syncAcc(){const h=document.getElementById('cfg-ach').value;if(/^#[0-9A-Fa-f]{6}$/.test(h))document.getElementById('cfg-acp').value=h;}
+async function saveSett(){const nm=document.getElementById('cfg-nm').value.trim(),wa=document.getElementById('cfg-wa2').value.trim(),ac=document.getElementById('cfg-acp').value;if(!_K.config)_K.config={};_K.config.store_name=nm;_K.config.wa_number=wa;_K.config.accent_color=ac;try{await fbS('konten/config',_K.config);toast('Pengaturan toko disimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}}
+
+// PUBLISH ALL
+async function publishAll(){
+  try{const prices=gPr(),bns=gBn();await Promise.all([fbS('konten/prices',prices),fbS('konten/banners',bns),fbS('konten/gacha',_G),_K.config?fbS('konten/config',_K.config):Promise.resolve()]);toast('Semua konten di-publish ✅','success');}
+  catch(e){toast('Gagal publish: '+e.message,'error');}
+}
+
+// EXPORT
+function exportJSON(){const d={members:_M,konten:_K,vouchers:_V,gacha:_G,leaderboard:_LB};const bl=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const u=URL.createObjectURL(bl);const a=document.createElement('a');a.href=u;a.download='uno-storezz-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(u);toast('Export berhasil ✅','success');}
+
+// DELETE ALL
+function confDelAll(t){
+  if(t==='chat'){conf2('Hapus <b>SEMUA</b> chat?',async()=>{try{await fbD('chat');_CH={};document.getElementById('nb-c').textContent=0;renderC();toast('Semua chat dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+  else if(t==='gacha'){conf2('Hapus <b>SEMUA</b> hadiah gacha?',async()=>{_G=[];try{await fbS('konten/gacha',[]);rndG();updBadge();toast('Semua gacha dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+}
+
+// HELPERS
+function isAct(s){if(!s.expiry)return false;const p=s.expiry.split('/');if(p.length===3){const[d,m,y]=p.map(Number);return new Date(y,m-1,d)>=new Date(new Date().setHours(0,0,0,0));}return new Date(s.expiry)>=new Date();}
+function dl(e){if(!e)return-1;const p=e.split('/');let ex;if(p.length===3){const[d,m,y]=p.map(Number);ex=new Date(y,m-1,d);}else ex=new Date(e);const now=new Date(new Date().setHours(0,0,0,0));return Math.ceil((ex-now)/864e5);}
+
+// MODAL
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.mo').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// TOAST
+function toast(msg,type){type=type||'info';const w=document.getElementById('tc');const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;w.appendChild(t);setTimeout(()=>t.classList.add('show'),10);setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300);},3200);}
+
+// CONFIRM
+let _cb=null;
+function conf2(msg,cb,ttl,ico){_cb=cb;document.getElementById('cmsg').innerHTML=msg;document.getElementById('cttl').textContent=ttl||'Konfirmasi';document.getElementById('cico').textContent=ico||'⚠️';document.getElementById('confOvl').classList.add('open');}
+function cancelConf(){document.getElementById('confOvl').classList.remove('open');_cb=null;}
+document.getElementById('cok').onclick=function(){document.getElementById('confOvl').classList.remove('open');if(_cb){_cb();_cb=null;}};
+
+// AUTO-LOGIN
+window.addEventListener('load',()=>{if(sessionStorage.getItem('ua')==='1'){document.getElementById('ls').style.display='none';document.getElementById('app').classList.add('show');init();}});
+
+
+</script>
+</body>
+</html>
