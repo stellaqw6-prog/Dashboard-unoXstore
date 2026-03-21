@@ -341,6 +341,30 @@ select.fc option{background:var(--bg3);}
 
 @media(max-width:900px){.sg{grid-template-columns:repeat(3,1fr)}.tb-stats{display:none}}
 @media(max-width:600px){.sg{grid-template-columns:1fr 1fr}.g2,.g3{grid-template-columns:1fr}.fr.c2,.fr.c3{grid-template-columns:1fr}}
+
+/* ── PRODUCT REORDER ──────────────── */
+.prod-drag{cursor:grab;user-select:none;}
+.prod-drag:active{cursor:grabbing;}
+.prod-row-moving{opacity:.5;background:rgba(0,234,255,0.06)!important;}
+.prod-row-over{border-top:2px solid var(--accent)!important;}
+
+/* ── REALTIME COIN BADGE ──────────── */
+.coin-live{display:inline-flex;align-items:center;gap:4px;font-family:'Share Tech Mono';font-size:11px;color:var(--gold);}
+.coin-live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:dotBlink 1.5s infinite;flex-shrink:0;}
+.rt-updated{animation:rtPing .6s ease-out;}
+@keyframes rtPing{0%{background:rgba(0,255,136,0.15)}100%{background:transparent}}
+
+/* ── CATEGORY INLINE MANAGER ──────── */
+.cat-mgr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;}
+.cat-mgr-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;
+  border:1px solid var(--border);border-radius:20px;font-family:'Share Tech Mono';
+  font-size:9px;letter-spacing:1px;cursor:pointer;transition:.2s;color:var(--text2);}
+.cat-mgr-chip:hover{border-color:var(--borderA);}
+.cat-mgr-chip.active{border-color:var(--accent);color:var(--accent);background:rgba(0,234,255,0.07);}
+.cat-mgr-chip .chip-del{color:var(--red);margin-left:4px;font-size:10px;opacity:.6;transition:.2s;}
+.cat-mgr-chip .chip-del:hover{opacity:1;}
+.cat-add-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:14px;
+  padding:10px 14px;background:rgba(0,234,255,0.03);border:1px dashed rgba(0,234,255,0.15);border-radius:10px;}
 </style>
 </head>
 <body>
@@ -482,9 +506,12 @@ select.fc option{background:var(--bg3);}
 <!-- Add Gacha Prize -->
 <div class="mo" id="mAG">
   <div class="modal msm">
-    <div class="mh"><div class="mt">◈ TAMBAH HADIAH GACHA</div><button class="btn bp2 bxs" onclick="closeM('mAG')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mh"><div class="mt" id="mAG-title">◈ TAMBAH HADIAH GACHA</div><button class="btn bp2 bxs" onclick="closeM('mAG');window._editGachaIdx=null"><i class="fa fa-xmark"></i></button></div>
     <div class="mbody">
-      <div class="fg"><div class="fl">Nama Hadiah</div><input class="fc" id="gp-name" placeholder="Perpanjang Subs 7 Hari"></div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Nama Hadiah</div><input class="fc" id="gp-name" placeholder="Perpanjang Subs 7 Hari"></div>
+        <div class="fg"><div class="fl">Icon Emoji</div><input class="fc" id="gp-icon" placeholder="🎁" style="font-size:20px;text-align:center;" maxlength="4"></div>
+      </div>
       <div class="fr c3">
         <div class="fg"><div class="fl">Tipe</div><select class="fc" id="gp-type"><option value="subs">Subs</option><option value="koin">Koin</option><option value="spesial">Spesial</option></select></div>
         <div class="fg"><div class="fl">Nilai (hari/poin)</div><input class="fc" id="gp-val" type="number" min="1" value="7"></div>
@@ -499,7 +526,38 @@ select.fc option{background:var(--bg3);}
         </select>
       </div>
     </div>
-    <div class="mf"><button class="btn bp2 bsm" onclick="closeM('mAG')">Batal</button><button class="btn bpu bsm" onclick="saveNewGacha()"><i class="fa fa-dice"></i> Tambah Hadiah</button></div>
+    <div class="mf">
+      <button class="btn bp2 bsm" onclick="closeM('mAG');window._editGachaIdx=null">Batal</button>
+      <button class="btn bpu bsm" id="gp-save-btn" onclick="saveNewGacha()"><i class="fa fa-dice"></i> Tambah Hadiah</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Redeem Item -->
+<div class="mo" id="mARD">
+  <div class="modal msm">
+    <div class="mh"><div class="mt" id="mARD-title">◈ TAMBAH ITEM REDEEM</div><button class="btn bp2 bxs" onclick="closeM('mARD');window._editRdKey=null"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="fr c2">
+        <div class="fg"><div class="fl">ID Unik (huruf kecil)</div><input class="fc" id="rd-id" placeholder="diskon20" style="font-family:'Share Tech Mono'"></div>
+        <div class="fg"><div class="fl">Icon Emoji</div><input class="fc" id="rd-icon" placeholder="💸" style="font-size:20px;text-align:center;"></div>
+      </div>
+      <div class="fg"><div class="fl">Nama Item</div><input class="fc" id="rd-name" placeholder="Diskon 20%"></div>
+      <div class="fg"><div class="fl">Deskripsi</div><input class="fc" id="rd-desc" placeholder="Diskon 20% untuk pembelian berikutnya"></div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Biaya Koin 🪙</div><input class="fc" id="rd-cost" type="number" min="0" placeholder="100"></div>
+        <div class="fg"><div class="fl">Status</div>
+          <select class="fc" id="rd-enabled">
+            <option value="true">✅ Aktif</option>
+            <option value="false">❌ Nonaktif</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn bp2 bsm" onclick="closeM('mARD');window._editRdKey=null">Batal</button>
+      <button class="btn bp bsm" onclick="saveRdItem()"><i class="fa fa-floppy-disk"></i> Simpan Item</button>
+    </div>
   </div>
 </div>
 
@@ -603,7 +661,7 @@ select.fc option{background:var(--bg3);}
     <div class="card">
       <div class="ch"><div class="ct"><i class="fa fa-users"></i>DAFTAR MEMBER</div><span class="bge ba" id="nb-m-detail">0 member</span></div>
       <div class="tw"><table class="tbl">
-        <thead><tr><th>#</th><th>Nama</th><th>Level</th><th>Koin</th><th>Subscriptions</th><th>Bergabung</th><th>Role</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>#</th><th>Nama</th><th>Level</th><th><span style="display:flex;align-items:center;gap:5px"><span class="coin-live-dot"></span>Koin (Live)</span></th><th>Subscriptions</th><th>Bergabung</th><th>Role</th><th>Aksi</th></tr></thead>
         <tbody id="mtb"><tr><td colspan="8"><div class="es"><i class="fa fa-spinner fa-spin"></i>Loading...</div></td></tr></tbody>
       </table></div>
     </div>
@@ -642,16 +700,45 @@ select.fc option{background:var(--bg3);}
 
   <!-- ◈ PRODUCTS ─────────────────────────── -->
   <div class="page" id="page-products">
-    <div class="ph"><div class="ph-left"><div class="ph-title">PRODUK & HARGA</div><div class="ph-sub">// KELOLA KATALOG TOKO //</div></div>
+    <div class="ph"><div class="ph-left"><div class="ph-title">PRODUK & HARGA</div><div class="ph-sub">// KELOLA KATALOG · DRAG URUTAN PRODUK //</div></div>
       <div class="ph-actions">
-        <select class="fc" id="sel-cat" onchange="rndP()" style="width:140px;padding:7px 10px;font-size:12px;border-radius:20px"></select>
         <button class="btn bp bsm" onclick="openAddProd()"><i class="fa fa-plus"></i> Tambah Produk</button>
       </div>
     </div>
+    <!-- CATEGORY MANAGER INLINE -->
     <div class="card">
-      <div class="ch"><div class="ct"><i class="fa fa-box"></i>DAFTAR PRODUK</div><span class="bge ba" id="nb-p-detail">0 produk</span></div>
+      <div class="ch"><div class="ct"><i class="fa fa-th-large"></i>KATEGORI MENU</div>
+        <button class="btn bp bsm" onclick="toggleCatAddForm()"><i class="fa fa-plus"></i> Tambah Kategori</button>
+      </div>
+      <div class="cb" style="padding-bottom:8px;">
+        <!-- Add cat form (hidden by default) -->
+        <div id="cat-add-form" style="display:none;margin-bottom:14px;">
+          <div class="cat-add-inline">
+            <input class="fc" id="nc-id" placeholder="ID (huruf kecil)" style="width:130px;font-family:'Share Tech Mono'">
+            <input class="fc" id="nc-label" placeholder="Nama tampil" style="width:130px;">
+            <input class="fc" id="nc-icon" placeholder="🎁" style="width:55px;font-size:18px;text-align:center;">
+            <input class="fc" id="nc-color" type="color" value="#00eaff" style="width:44px;height:38px;padding:4px;cursor:pointer;">
+            <button class="btn bp bsm" onclick="saveNewCat()"><i class="fa fa-check"></i> Simpan</button>
+            <button class="btn bp2 bsm" onclick="toggleCatAddForm()"><i class="fa fa-times"></i></button>
+          </div>
+        </div>
+        <!-- Category chips -->
+        <div class="cat-mgr" id="cat-chips-mgr"></div>
+      </div>
+    </div>
+    <!-- PRODUCT TABLE -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><i class="fa fa-box"></i>PRODUK — <span id="active-cat-label" style="color:var(--accent)">...</span></div>
+        <span class="bge ba" id="nb-p-detail">0 produk</span>
+      </div>
+      <div class="cb" style="padding:8px 0 0;">
+        <div style="font-family:'Share Tech Mono';font-size:9px;color:var(--muted);padding:0 16px 10px;">
+          <i class="fa fa-info-circle"></i> Gunakan tombol ↑↓ untuk mengubah urutan produk. Urutan tersimpan otomatis ke Firebase.
+        </div>
+      </div>
       <div class="tw"><table class="tbl">
-        <thead><tr><th>#</th><th>Nama Produk</th><th>Harga</th><th>Benefit</th><th>Gambar</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Urut</th><th>#</th><th>Nama Produk</th><th>Harga</th><th>Benefit</th><th>Gambar</th><th>Aksi</th></tr></thead>
         <tbody id="ptb"></tbody>
       </table></div>
     </div>
@@ -685,22 +772,60 @@ select.fc option{background:var(--bg3);}
 
   <!-- ◈ CATEGORIES ───────────────────────── -->
   <div class="page" id="page-cats">
-    <div class="ph"><div class="ph-left"><div class="ph-title">MENU KATEGORI</div><div class="ph-sub">// KELOLA TAB MENU TOKO //</div></div>
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">MENU KATEGORI</div><div class="ph-sub">// KELOLA TAB MENU TOKO //</div></div>
       <div class="ph-actions">
         <button class="btn bp2 bsm" onclick="saveMenuOrd()"><i class="fa fa-floppy-disk"></i> Simpan Urutan</button>
         <button class="btn bp bsm" onclick="openM('mAC')"><i class="fa fa-plus"></i> Tambah Kategori</button>
       </div>
     </div>
     <div class="g2">
+      <!-- KIRI: Daftar kategori -->
       <div class="card">
-        <div class="ch"><div class="ct"><i class="fa fa-th-large"></i>URUTAN KATEGORI</div><span class="bge ba"><span id="catcnt">0</span> kategori</span></div>
-        <div class="cb"><div id="catlist"></div></div>
-      </div>
-      <div class="card">
-        <div class="ch"><div class="ct"><i class="fa fa-circle-info"></i>PANDUAN</div></div>
+        <div class="ch">
+          <div class="ct"><i class="fa fa-th-large"></i>URUTAN KATEGORI</div>
+          <span class="bge ba"><span id="catcnt">0</span> kategori</span>
+        </div>
         <div class="cb">
-          <div class="ib" style="margin-bottom:10px;">Kategori ditampilkan sebagai tab di halaman toko. Gunakan tombol ↑↓ untuk mengubah urutan, lalu klik <b>Simpan Urutan</b>.</div>
-          <div class="ib warn">⚠ Setelah mengubah urutan atau menambah kategori, klik <b>Publish All</b> agar perubahan tampil ke user.</div>
+          <div class="ib" style="margin-bottom:14px;">
+            💡 Gunakan <b>↑↓</b> untuk mengubah urutan. Klik <b>🗑</b> untuk hapus kategori custom. Klik <b>Simpan Urutan</b> setelah selesai.
+          </div>
+          <div id="catlist"></div>
+        </div>
+      </div>
+      <!-- KANAN: Form tambah + Panduan -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Form Tambah Kategori Cepat -->
+        <div class="card">
+          <div class="ch"><div class="ct"><i class="fa fa-folder-plus"></i>TAMBAH KATEGORI BARU</div></div>
+          <div class="cb">
+            <div class="fg"><div class="fl">ID Unik <span style="color:var(--muted)">(huruf kecil, tanpa spasi)</span></div>
+              <input class="fc" id="nc-id-cats" placeholder="contoh: bundle" style="font-family:'Share Tech Mono'"></div>
+            <div class="fg"><div class="fl">Nama Tampil</div>
+              <input class="fc" id="nc-label-cats" placeholder="contoh: Bundle Hemat"></div>
+            <div class="fr c2">
+              <div class="fg"><div class="fl">Icon / Emoji</div>
+                <input class="fc" id="nc-icon-cats" placeholder="🎁" style="font-size:20px;text-align:center;"></div>
+              <div class="fg"><div class="fl">Warna Aksen</div>
+                <input class="fc" id="nc-color-cats" type="color" value="#00eaff" style="height:42px;cursor:pointer;padding:4px;"></div>
+            </div>
+            <button class="btn bp btn-full" onclick="saveNewCatFromCatsPage()" style="justify-content:center;padding:11px;">
+              <i class="fa fa-folder-plus"></i>&nbsp; TAMBAH KATEGORI
+            </button>
+          </div>
+        </div>
+        <!-- Panduan -->
+        <div class="card">
+          <div class="ch"><div class="ct"><i class="fa fa-circle-info"></i>PANDUAN</div></div>
+          <div class="cb">
+            <div class="ib" style="margin-bottom:10px;">Kategori ditampilkan sebagai tab di halaman toko. Gunakan tombol ↑↓ untuk mengubah urutan, lalu klik <b>Simpan Urutan</b>.</div>
+            <div class="ib warn">⚠ Kategori default (sewa, premium, script, lainnya) tidak bisa dihapus. Setelah perubahan, klik <b>Publish All</b> agar tampil ke user.</div>
+            <div class="dv"></div>
+            <div class="ib" style="margin-top:0">
+              <div style="font-family:'Share Tech Mono';font-size:9px;color:var(--accent);margin-bottom:8px;">STATUS KATEGORI</div>
+              <div id="cat-status-info" style="font-size:12px;color:var(--text2);">Loading...</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -752,17 +877,23 @@ select.fc option{background:var(--bg3);}
 
   <!-- ◈ GACHA ──────────────────────────────── -->
   <div class="page" id="page-gacha">
-    <div class="ph"><div class="ph-left"><div class="ph-title">GACHA PRIZES</div><div class="ph-sub">// KONFIGURASI HADIAH GACHA //</div></div>
+    <div class="ph"><div class="ph-left"><div class="ph-title">GACHA PRIZES</div><div class="ph-sub">// TAMBAH · EDIT · HAPUS · URUTAN HADIAH //</div></div>
       <div class="ph-actions">
         <button class="btn bp2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i></button>
         <button class="btn bd bsm" onclick="confDelAll('gacha')"><i class="fa fa-trash"></i> Hapus Semua</button>
-        <button class="btn bpu bsm" onclick="openM('mAG')"><i class="fa fa-plus"></i> Tambah Hadiah</button>
+        <button class="btn bpu bsm" onclick="openAddGacha()"><i class="fa fa-plus"></i> Tambah Hadiah</button>
       </div>
     </div>
     <div class="card">
-      <div class="ch"><div class="ct"><i class="fa fa-dice"></i>PRIZE POOL</div><span class="bge ba" id="nb-g-detail">0 hadiah</span></div>
+      <div class="ch">
+        <div class="ct"><i class="fa fa-dice"></i>PRIZE POOL</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="bge ba" id="nb-g-detail">0 hadiah</span>
+          <span class="bge bw" id="nb-g-weight">Total bobot: 0</span>
+        </div>
+      </div>
       <div class="tw"><table class="tbl">
-        <thead><tr><th>#</th><th>Nama Hadiah</th><th>Tipe</th><th>Nilai</th><th>Kelas</th><th>Bobot</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Urut</th><th>#</th><th>Icon</th><th>Nama Hadiah</th><th>Tipe</th><th>Nilai</th><th>Kelas</th><th>Bobot</th><th>%</th><th>Aksi</th></tr></thead>
         <tbody id="gtb"></tbody>
       </table></div>
     </div>
@@ -770,11 +901,17 @@ select.fc option{background:var(--bg3);}
 
   <!-- ◈ REDEEM ─────────────────────────────── -->
   <div class="page" id="page-redeem">
-    <div class="ph"><div class="ph-left"><div class="ph-title">REDEEM CONFIG</div><div class="ph-sub">// PENGATURAN PENUKARAN KOIN //</div></div>
-      <div class="ph-actions"><button class="btn bp bsm" onclick="saveRdFb()"><i class="fa fa-cloud-arrow-up"></i> Simpan & Publish</button></div>
+    <div class="ph"><div class="ph-left"><div class="ph-title">PENUKARAN KOIN</div><div class="ph-sub">// TAMBAH · EDIT · HAPUS ITEM REDEEM //</div></div>
+      <div class="ph-actions">
+        <button class="btn bp bsm" onclick="saveRdFb()"><i class="fa fa-cloud-arrow-up"></i> Simpan Semua</button>
+        <button class="btn bp bsm" onclick="openAddRdItem()"><i class="fa fa-plus"></i> Tambah Item</button>
+      </div>
     </div>
     <div class="card">
-      <div class="ch"><div class="ct"><i class="fa fa-gift"></i>ITEM REDEEM</div></div>
+      <div class="ch">
+        <div class="ct"><i class="fa fa-gift"></i>DAFTAR ITEM REDEEM</div>
+        <span class="bge ba" id="nb-rd-detail">0 item</span>
+      </div>
       <div class="cb" id="rdlist"></div>
     </div>
   </div>
@@ -1025,6 +1162,40 @@ async function init(){
   setConn('cn');
   try{await loadAll();setConn('on');}
   catch(e){setConn('off');toast('Gagal konek: '+e.message,'error');}
+  // Realtime polling: sync koin & member setiap 10 detik
+  setInterval(async()=>{
+    try{
+      const m = await fbG('members');
+      if(!m) return;
+      const newM = m;
+      // Cek apakah ada perubahan koin
+      let changed = false;
+      Object.entries(newM).forEach(([k,v])=>{
+        if(!_M[k] || _M[k].coins !== v.coins){ changed=true; }
+      });
+      _M = newM;
+      updHdr(); updBadge();
+      // Jika di halaman members, refresh tabel dengan highlight
+      if(_cp==='members'){ renderM(); highlightCoinUpdate(); }
+      if(_cp==='lb') rndLB();
+      if(_cp==='overview') rndOV();
+    }catch(e){}
+  }, 10000);
+  // Sync produk setiap 30 detik
+  setInterval(async()=>{
+    try{
+      const k = await fbG('konten');
+      if(k){ _K=k; _G=Array.isArray(_K.gacha)?_K.gacha:_G; }
+      if(_cp==='products') rndP();
+    }catch(e){}
+  }, 30000);
+}
+
+function highlightCoinUpdate(){
+  document.querySelectorAll('#mtb tr').forEach(row=>{
+    row.classList.remove('rt-updated');
+    void row.offsetWidth;
+  });
 }
 async function loadAll(){
   try{
@@ -1069,7 +1240,7 @@ function rndOV(){
   document.getElementById('ov-m').textContent=ma.length;document.getElementById('ov-s').textContent=s;
   document.getElementById('ov-c').textContent=fmt(c);document.getElementById('ov-p').textContent=p;document.getElementById('ov-v').textContent=av;
   const srt=[...ma].sort((a,b)=>(b.joinDate||'').localeCompare(a.joinDate||'')).slice(0,7);
-  document.getElementById('ov-rec').innerHTML=srt.length?`<table class="tbl">${srt.map(m=>{const l=lv(m.coins||0);return`<tr><td><b>${esc(m.name)}</b>${m.julukan?` <span style="color:var(--purple);font-size:10px">(${esc(m.julukan)})</span>`:''}</td><td style="color:${l.color};font-size:11px">${l.emoji} ${l.name}</td><td class="ccell">🪙${fmt(m.coins)}</td><td style="font-size:10px;color:var(--muted)">${m.joinDate||'—'}</td></tr>`;}).join('')}</table>`:'<div class="es"><i class="fa fa-users"></i>Belum ada member</div>';
+  document.getElementById('ov-rec').innerHTML=srt.length?`<table class="tbl">${srt.map(m=>{const l=lv(m.coins||0);return`<tr><td><b>${esc(m.name)}</b>${m.julukan?` <span style="color:var(--purple);font-size:10px">(${esc(m.julukan)})</span>`:''}</td><td style="color:${l.color};font-size:11px">${l.emoji} ${l.name}</td><td class="ccell coin-live"><span class="coin-live-dot"></span>🪙 ${fmt(m.coins)}</td><td style="font-size:10px;color:var(--muted)">${m.joinDate||'—'}</td></tr>`;}).join('')}</table>`:'<div class="es"><i class="fa fa-users"></i>Belum ada member</div>';
   const lc={};LVS.forEach(l=>lc[l.name]=0);ma.forEach(m=>{const l=lv(m.coins||0);lc[l.name]=(lc[l.name]||0)+1;});
   const mx=Math.max(...Object.values(lc),1);
   document.getElementById('ov-lv').innerHTML=LVS.map(l=>{const n=lc[l.name]||0,pct=Math.round(n/mx*100);return`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:${l.color};font-weight:600">${l.emoji} ${l.name}</span><span style="color:var(--muted)">${n}</span></div><div class="prog"><div class="pf" style="width:${pct}%;background:${l.color};opacity:.7"></div></div></div>`;}).join('');
@@ -1108,7 +1279,8 @@ function openEM2(k){
 async function saveEM(){
   if(!_emk)return;
   const upd={role:document.getElementById('em-role').value,coins:parseInt(document.getElementById('em-coins').value)||0,totalSpent:parseInt(document.getElementById('em-spent').value)||0,julukan:document.getElementById('em-julukan').value.trim(),adminNote:document.getElementById('em-note').value.trim(),lastActive:new Date().toLocaleString('id-ID')};
-  try{await fbP('members/'+_emk,upd);Object.assign(_M[_emk]||{},upd);updHdr();updBadge();renderM();closeM('mEM');toast('Member diperbarui ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}
+  try{await fbP('members/'+_emk,upd);Object.assign(_M[_emk]||{},upd);updHdr();updBadge();renderM();closeM('mEM');toast('Member diperbarui ✅','success');
+    }catch(e){toast('Gagal: '+e.message,'error');}
 }
 function resetDevM(){
   if(!_emk)return;
@@ -1118,7 +1290,8 @@ function resetDevM(){
 }
 async function delM(k,name){
   conf2(`Hapus member <b>${esc(name)}</b> secara permanen?`,async()=>{
-    try{await fbD('members/'+k);delete _M[k];updHdr();updBadge();renderM();toast('Member '+name+' dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}
+    try{await fbD('members/'+k);delete _M[k];updHdr();updBadge();renderM();toast('Member '+name+' dihapus','info');
+      }catch(e){toast('Gagal: '+e.message,'error');}
   },'HAPUS MEMBER','🗑️');
 }
 
@@ -1171,60 +1344,113 @@ function rndLB(){
 //  PRODUCTS — BUG FIXED v2
 // ════════════════════════════════════════════════════════
 function _buildCatOptions(){
-  // Ambil kategori: dari categoryOrder jika ada, fallback ke keys prices
   const fromOrder = gCO();
   const fromPrices = Object.keys(gPr());
-  // Gabungkan, prioritaskan order
   const all = [...new Set([...fromOrder, ...fromPrices])].filter(Boolean);
   return all.length ? all : ['sewa','premium','script','lainnya'];
 }
+
+// ── CATEGORY CHIPS INLINE ──────────────────────────────────────
+function renderCatChipsMgr(){
+  const el = document.getElementById('cat-chips-mgr');
+  if(!el) return;
+  const cats = _buildCatOptions();
+  const def = ['sewa','premium','script','lainnya'];
+  el.innerHTML = cats.map(c=>{
+    const m = gCM(c);
+    const isActive = c === _pc;
+    const isDef = def.includes(c);
+    return `<div class="cat-mgr-chip${isActive?' active':''}" onclick="switchCat('${c}')">
+      <span>${m.icon||'📦'}</span>
+      <span style="font-size:10px;font-weight:700">${m.label||c}</span>
+      ${!isDef ? `<span class="chip-del" onclick="event.stopPropagation();deleteCatInline('${c}','${m.label||c}')" title="Hapus">✕</span>` : ''}
+    </div>`;
+  }).join('');
+  const lbl = document.getElementById('active-cat-label');
+  if(lbl){ const m=gCM(_pc); lbl.textContent=(m.icon||'')+'  '+(m.label||_pc); }
+}
+
+window.switchCat = function(cat){
+  _pc = cat;
+  renderCatChipsMgr();
+  renderProdTable();
+};
+
+window.toggleCatAddForm = function(){
+  const f = document.getElementById('cat-add-form');
+  if(f) f.style.display = f.style.display==='none' ? 'block' : 'none';
+};
+
+window.deleteCatInline = function(key, label){
+  const cnt = (gPr()[key]||[]).length;
+  conf2(`Hapus kategori <b>${esc(label)}</b>${cnt>0?`? Ada <b>${cnt} produk</b> yang ikut terhapus!`:'?'}`,
+  async()=>{
+    if(!_K.config) _K.config={};
+    if(_K.config.categoryMeta) delete _K.config.categoryMeta[key];
+    if(_K.config.categoryOrder) _K.config.categoryOrder = _K.config.categoryOrder.filter(k=>k!==key);
+    const prices = gPr(); delete prices[key];
+    try{
+      await fbS('konten/config', _K.config);
+      await fbS('konten/prices', prices);
+      if(_pc === key){ const cats=_buildCatOptions(); _pc=cats[0]||'sewa'; }
+      rndCats(); rndP();
+      toast('Kategori '+label+' dihapus','info');
+    }catch(e){ toast('Gagal: '+e.message,'error'); }
+  });
+};
 
 function renderCatSel(forceVal){
   const sel = document.getElementById('sel-cat');
   if(!sel) return;
   const cats = _buildCatOptions();
-  // Simpan nilai yang sedang dipilih user SEBELUM rebuild options
   const current = forceVal !== undefined ? forceVal : (sel.value || _pc);
   sel.innerHTML = cats.map(c=>{
     const m = gCM(c);
     return `<option value="${esc(c)}">${m.icon||'📦'} ${m.label||c}</option>`;
   }).join('');
-  // Restore ke nilai yang user pilih, bukan reset ke _pc
   if(cats.includes(current)) sel.value = current;
   else sel.value = cats[0] || 'sewa';
 }
 
 function rndP(){
-  // Baca nilai dropdown DULU sebelum rebuild agar tidak ter-reset
-  const sel = document.getElementById('sel-cat');
-  const chosen = sel ? sel.value : _pc;
-  renderCatSel(chosen);
-  const cat = document.getElementById('sel-cat')?.value || chosen || _pc;
-  _pc = cat;
+  renderCatChipsMgr();
+  renderProdTable();
+}
+
+function renderProdTable(){
+  const cat = _pc;
   const pr = gPr();
   const items = pr[cat] || [];
   const tb = document.getElementById('ptb');
   const allProds = Object.values(pr).flat();
   const pd = document.getElementById('nb-p-detail');
   if(pd) pd.textContent = allProds.length + ' produk';
+  const lbl = document.getElementById('active-cat-label');
+  if(lbl){ const m=gCM(cat); lbl.textContent=(m.icon||'📦')+' '+(m.label||cat); }
   if(!items.length){
-    tb.innerHTML = '<tr><td colspan="6"><div class="es"><i class="fa fa-box-open"></i>Belum ada produk di kategori ini</div></td></tr>';
+    tb.innerHTML = '<tr><td colspan="7"><div class="es"><i class="fa fa-box-open"></i>Belum ada produk di kategori ini</div></td></tr>';
     return;
   }
-  tb.innerHTML = items.map((item, idx)=>{
-    const bens = item.b || [];
+  tb.innerHTML = items.map((item,idx)=>{
+    const bens = item.b||[];
     const benHtml = bens.length
       ? bens.slice(0,3).map(b=>`<span class="sc2" style="font-size:8px">${esc(b.text||b)}</span>`).join(' ')
-        + (bens.length>3 ? `<span class="sc2" style="font-size:8px">+${bens.length-3}</span>` : '')
+        +(bens.length>3?`<span class="sc2" style="font-size:8px">+${bens.length-3}</span>`:'')
       : '<span style="color:var(--muted);font-size:10px">—</span>';
-    const safeCat = cat.replace(/'/g,"\\'");
+    const safeCat  = cat.replace(/'/g,"\\'");
     const safeName = (item.n||'').replace(/'/g,"\\'");
     return `<tr>
+      <td>
+        <div style="display:flex;gap:3px">
+          <button class="btn bp2 bxs" onclick="mvProd('${safeCat}',${idx},-1)" ${idx===0?'disabled style="opacity:.35"':''}>↑</button>
+          <button class="btn bp2 bxs" onclick="mvProd('${safeCat}',${idx},1)"  ${idx===items.length-1?'disabled style="opacity:.35"':''}>↓</button>
+        </div>
+      </td>
       <td style="color:var(--muted);font-size:11px">${idx+1}</td>
       <td><b>${esc(item.n||item.name||'?')}</b></td>
       <td class="ccell" style="font-weight:700">${esc(item.p||item.price||'—')}</td>
       <td>${benHtml}</td>
-      <td>${item.img ? `<img src="${esc(item.img)}" style="height:36px;border-radius:6px;border:1px solid var(--border);" onerror="this.style.display='none'">` : '—'}</td>
+      <td>${item.img?`<img src="${esc(item.img)}" style="height:36px;border-radius:6px;border:1px solid var(--border);" onerror="this.style.display='none'">`:'—'}</td>
       <td><div style="display:flex;gap:4px">
         <button class="btn bw bxs" onclick="window._openEditProd('${safeCat}',${idx})"><i class="fa fa-pen"></i></button>
         <button class="btn bd bxs" onclick="window._delProd('${safeCat}',${idx},'${safeName}')"><i class="fa fa-trash"></i></button>
@@ -1232,6 +1458,24 @@ function rndP(){
     </tr>`;
   }).join('');
 }
+
+window.mvProd = async function(cat, idx, dir){
+  const pr = gPr();
+  const items = pr[cat];
+  if(!items) return;
+  const ni = idx+dir;
+  if(ni<0||ni>=items.length) return;
+  [items[idx],items[ni]] = [items[ni],items[idx]];
+  try{
+    await fbS('konten/prices', pr);
+    if(_K.prices) _K.prices=pr; else if(_K.config) _K.config.prices=pr;
+    renderProdTable();
+    toast('Urutan diperbarui ✅','success');
+  }catch(e){
+    [items[idx],items[ni]] = [items[ni],items[idx]];
+    toast('Gagal: '+e.message,'error');
+  }
+};
 
 function _fillApCatSelect(selectedCat){
   const sel = document.getElementById('ap-cat');
@@ -1241,56 +1485,49 @@ function _fillApCatSelect(selectedCat){
     const m = gCM(c);
     return `<option value="${esc(c)}">${m.icon||'📦'} ${m.label||c}</option>`;
   }).join('');
-  if(selectedCat && cats.includes(selectedCat)) sel.value = selectedCat;
-  else if(cats.includes(_pc)) sel.value = _pc;
-  else sel.value = cats[0] || 'sewa';
+  const target = selectedCat || _pc;
+  if(cats.includes(target)) sel.value = target;
+  else sel.value = cats[0]||'sewa';
 }
 
 function openAddProd(){
   window._editProdIdx = null;
   document.getElementById('mAP-title').textContent = '◈ TAMBAH PRODUK';
   _fillApCatSelect(null);
-  ['ap-name','ap-price','ap-img','ap-ben'].forEach(id=>{
-    const el = document.getElementById(id); if(el) el.value = '';
-  });
-  document.getElementById('ap-imgp').style.display = 'none';
+  ['ap-name','ap-price','ap-img','ap-ben'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('ap-imgp').style.display='none';
   openM('mAP');
 }
 
-// Expose ke window agar bisa dipanggil dari onclick inline
-window._openEditProd = function(cat, idx){
-  window._editProdIdx = {cat, idx};
-  document.getElementById('mAP-title').textContent = '◈ EDIT PRODUK';
-  const pr = gPr();
-  const item = (pr[cat]||[])[idx];
-  if(!item){ toast('Produk tidak ditemukan!','error'); return; }
+window._openEditProd = function(cat,idx){
+  window._editProdIdx={cat,idx};
+  document.getElementById('mAP-title').textContent='◈ EDIT PRODUK';
+  const pr=gPr(), item=(pr[cat]||[])[idx];
+  if(!item){toast('Produk tidak ditemukan!','error');return;}
   _fillApCatSelect(cat);
-  document.getElementById('ap-name').value  = item.n || item.name || '';
-  document.getElementById('ap-price').value = item.p || item.price || '';
-  document.getElementById('ap-img').value   = item.img || '';
-  const bens = item.b || [];
+  document.getElementById('ap-name').value  = item.n||item.name||'';
+  document.getElementById('ap-price').value = item.p||item.price||'';
+  document.getElementById('ap-img').value   = item.img||'';
+  const bens=item.b||[];
   document.getElementById('ap-ben').value = bens.map(b=>b.text||b).join('\n');
-  prevApImg();
-  openM('mAP');
+  prevApImg(); openM('mAP');
 };
-// Alias lama tetap berfungsi
-function openEditProd(cat,idx){ window._openEditProd(cat,idx); }
+function openEditProd(cat,idx){window._openEditProd(cat,idx);}
 
-window._delProd = function(cat, idx, name){
-  conf2(`Hapus produk <b>${esc(name)}</b>?`, async()=>{
-    const pr = gPr();
-    if(!pr[cat] || pr[cat][idx] === undefined){ toast('Produk tidak ditemukan!','error'); return; }
-    pr[cat].splice(idx, 1);
+window._delProd = function(cat,idx,name){
+  conf2(`Hapus produk <b>${esc(name)}</b>?`,async()=>{
+    const pr=gPr();
+    if(!pr[cat]||pr[cat][idx]===undefined){toast('Produk tidak ditemukan!','error');return;}
+    pr[cat].splice(idx,1);
     try{
-      await fbS('konten/prices', pr);
-      if(_K.prices) _K.prices = pr;
-      else if(_K.config) _K.config.prices = pr;
-      rndP(); updBadge();
-      toast('Produk dihapus ✅','info');
-    }catch(e){ toast('Gagal: '+e.message,'error'); }
+      await fbS('konten/prices',pr);
+      if(_K.prices) _K.prices=pr; else if(_K.config) _K.config.prices=pr;
+      renderProdTable(); updBadge();
+      toast('Produk dihapus','info');
+    }catch(e){toast('Gagal: '+e.message,'error');}
   });
 };
-function delProd(cat,idx,name){ window._delProd(cat,idx,name); }
+function delProd(cat,idx,name){window._delProd(cat,idx,name);}
 
 async function saveNewProd(){
   const cat   = document.getElementById('ap-cat').value;
@@ -1298,32 +1535,27 @@ async function saveNewProd(){
   const price = document.getElementById('ap-price').value.trim();
   const img   = document.getElementById('ap-img').value.trim();
   const benLines = document.getElementById('ap-ben').value.split('\n').map(l=>l.trim()).filter(Boolean);
-  const benefits = benLines.map(t=>({icon:'fa-solid fa-check', text:t}));
-  if(!name||!price){ toast('Nama dan harga wajib!','error'); return; }
-  const pr = gPr();
-  if(!pr[cat]) pr[cat] = [];
-  const ei = window._editProdIdx;
-  if(ei && ei.cat === cat && ei.idx != null){
-    pr[cat][ei.idx] = {n:name, p:price, img, b:benefits};
-  } else {
-    pr[cat].push({n:name, p:price, img, b:benefits});
-  }
+  const benefits = benLines.map(t=>({icon:'fa-solid fa-check',text:t}));
+  if(!name||!price){toast('Nama dan harga wajib!','error');return;}
+  const pr=gPr(); if(!pr[cat]) pr[cat]=[];
+  const ei=window._editProdIdx;
+  if(ei&&ei.cat===cat&&ei.idx!=null) pr[cat][ei.idx]={n:name,p:price,img,b:benefits};
+  else pr[cat].push({n:name,p:price,img,b:benefits});
   try{
-    await fbS('konten/prices', pr);
-    if(_K.prices) _K.prices = pr;
-    else if(_K.config) _K.config.prices = pr;
-    closeM('mAP');
-    window._editProdIdx = null;
+    await fbS('konten/prices',pr);
+    if(_K.prices) _K.prices=pr; else if(_K.config) _K.config.prices=pr;
+    _pc=cat; closeM('mAP'); window._editProdIdx=null;
     rndP(); updBadge();
+    const isEdit = ei && ei.idx != null;
     toast('Produk disimpan ✅','success');
-  }catch(e){ toast('Gagal: '+e.message,'error'); }
+  }catch(e){toast('Gagal: '+e.message,'error');}
 }
 
 function prevApImg(){
-  const u = document.getElementById('ap-img')?.value.trim();
-  const w = document.getElementById('ap-imgp');
-  if(u){ document.getElementById('ap-imge').src = u; w.style.display = 'block'; }
-  else w.style.display = 'none';
+  const u=document.getElementById('ap-img')?.value.trim();
+  const w=document.getElementById('ap-imgp');
+  if(u){document.getElementById('ap-imge').src=u;w.style.display='block';}
+  else w.style.display='none';
 }
 
 // ════════════════════════════════════════════════════════
@@ -1339,25 +1571,153 @@ async function addBanner(){const u=document.getElementById('nb-url').value.trim(
 async function delBn(i){conf2('Hapus banner ini?',async()=>{const bns=gBn();bns.splice(i,1);try{await fbS('konten/banners',bns);sBn(bns);rndBn();toast('Banner dihapus','info');}catch(e){toast('Gagal','error');}});}
 
 // ════════════════════════════════════════════════════════
-//  CATEGORIES
+//  CATEGORIES — FULL ADD / DELETE / REORDER
 // ════════════════════════════════════════════════════════
 function rndCats(){
-  const ord=gCO();document.getElementById('catcnt').textContent=ord.length;
-  const el=document.getElementById('catlist');
-  el.innerHTML=ord.map((k,i)=>{const m=gCM(k);const def=['sewa','premium','script','lainnya'].includes(k);
-  return`<div class="catitem"><div style="font-size:22px">${m.icon||'📦'}</div><div style="flex:1"><div style="font-weight:700;font-size:13px">${esc(m.label||k)}</div><div style="font-family:'Share Tech Mono';font-size:9px;color:var(--muted)">${esc(k)}</div></div><div style="display:flex;gap:4px;align-items:center"><div style="width:14px;height:14px;border-radius:50%;background:${m.color||'#aaa'};border:1px solid rgba(255,255,255,.2)"></div><button class="btn bp2 bxs" onclick="mvCat('${esc(k)}',-1)" ${i===0?'disabled':''}>↑</button><button class="btn bp2 bxs" onclick="mvCat('${esc(k)}',1)" ${i===ord.length-1?'disabled':''}>↓</button>${!def?`<button class="btn bd bxs" onclick="delCat('${esc(k)}','${esc(m.label||k)}')"><i class="fa fa-trash"></i></button>`:'<span style="width:29px"></span>'}</div></div>`;}).join('');
+  const ord = gCO();
+  const def = ['sewa','premium','script','lainnya'];
+  document.getElementById('catcnt').textContent = ord.length;
+
+  const el = document.getElementById('catlist');
+  if(!el) return;
+
+  if(!ord.length){
+    el.innerHTML = '<div class="es"><i class="fa fa-th-large"></i>Belum ada kategori</div>';
+    return;
+  }
+
+  el.innerHTML = ord.map((k,i)=>{
+    const m = gCM(k);
+    const isDef = def.includes(k);
+    const prodCount = (gPr()[k]||[]).length;
+    return `<div class="catitem" id="catitem-${k}">
+      <div style="font-size:22px;flex-shrink:0">${m.icon||'📦'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;font-size:14px">${esc(m.label||k)}</div>
+        <div style="font-family:'Share Tech Mono';font-size:9px;color:var(--muted);margin-top:2px">
+          ID: ${esc(k)} &nbsp;·&nbsp;
+          <span style="color:var(--accent)">${prodCount} produk</span>
+          ${isDef ? ' &nbsp;·&nbsp; <span style="color:var(--muted)">default</span>' : ''}
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">
+        <div style="width:14px;height:14px;border-radius:50%;background:${m.color||'#aaa'};border:1px solid rgba(255,255,255,.2);flex-shrink:0"></div>
+        <button class="btn bp2 bxs" onclick="mvCat('${esc(k)}',-1)" ${i===0?'disabled style="opacity:.3"':''} title="Pindah ke atas">↑</button>
+        <button class="btn bp2 bxs" onclick="mvCat('${esc(k)}',1)" ${i===ord.length-1?'disabled style="opacity:.3"':''} title="Pindah ke bawah">↓</button>
+        ${!isDef
+          ? `<button class="btn bd bxs" onclick="delCat('${esc(k)}','${esc(m.label||k)}')" title="Hapus kategori"><i class="fa fa-trash"></i></button>`
+          : `<span style="width:29px;display:inline-block"></span>`
+        }
+      </div>
+    </div>`;
+  }).join('');
+
+  // Update status info
+  const statusEl = document.getElementById('cat-status-info');
+  if(statusEl){
+    const total = Object.values(gPr()).flat().length;
+    const custom = ord.filter(k=>!def.includes(k)).length;
+    statusEl.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div>📦 Total produk semua kategori: <b style="color:var(--accent)">${total}</b></div>
+        <div>📂 Kategori default: <b style="color:var(--text2)">4</b></div>
+        <div>✨ Kategori custom: <b style="color:var(--purple)">${custom}</b></div>
+        <div>📋 Total kategori: <b style="color:var(--green)">${ord.length}</b></div>
+      </div>`;
+  }
 }
+
 async function saveNewCat(){
-  const id=document.getElementById('nc-id').value.trim().toLowerCase().replace(/\s/g,'_'),label=document.getElementById('nc-label').value.trim(),icon=document.getElementById('nc-icon').value.trim()||'📦',color=document.getElementById('nc-color').value||'#00eaff';
-  if(!id||!label){toast('ID dan label wajib!','error');return;}
-  if(!_K.config)_K.config={};if(!_K.config.categoryMeta)_K.config.categoryMeta={};if(!_K.config.categoryOrder)_K.config.categoryOrder=gCO();
-  _K.config.categoryMeta[id]={icon,label,color};if(!_K.config.categoryOrder.includes(id))_K.config.categoryOrder.push(id);
-  const prices=gPr();if(!prices[id])prices[id]=[];
-  try{await fbS('konten/config',_K.config);await fbS('konten/prices',prices);closeM('mAC');rndCats();rndP();['nc-id','nc-label','nc-icon'].forEach(x=>document.getElementById(x).value='');toast('Kategori ditambahkan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}
+  // Called from modal mAC
+  const id    = document.getElementById('nc-id').value.trim().toLowerCase().replace(/\s/g,'_');
+  const label = document.getElementById('nc-label').value.trim();
+  const icon  = document.getElementById('nc-icon').value.trim() || '📦';
+  const color = document.getElementById('nc-color').value || '#00eaff';
+  if(!id||!label){ toast('ID dan label wajib!','error'); return; }
+  if(!/^[a-z0-9_]+$/.test(id)){ toast('ID hanya boleh huruf kecil, angka, underscore!','error'); return; }
+  await _doSaveNewCat(id, label, icon, color);
+  closeM('mAC');
+  ['nc-id','nc-label','nc-icon'].forEach(x=>{ const el=document.getElementById(x); if(el) el.value=''; });
 }
-function mvCat(key,dir){if(!_K.config)_K.config={};if(!_K.config.categoryOrder)_K.config.categoryOrder=gCO();const ord=_K.config.categoryOrder,idx=ord.indexOf(key),ni=idx+dir;if(ni<0||ni>=ord.length)return;[ord[idx],ord[ni]]=[ord[ni],ord[idx]];rndCats();}
-async function saveMenuOrd(){if(!_K.config)_K.config={};try{await fbS('konten/config',_K.config);toast('Urutan tersimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}}
-function delCat(key,label){const cnt=(gPr()[key]||[]).length;conf2(`Hapus kategori <b>${esc(label)}</b>${cnt>0?`? Ada <b>${cnt} produk</b> yang ikut terhapus!`:'?'}`,async()=>{if(!_K.config)return;if(_K.config.categoryMeta)delete _K.config.categoryMeta[key];if(_K.config.categoryOrder)_K.config.categoryOrder=_K.config.categoryOrder.filter(k=>k!==key);const prices=gPr();delete prices[key];try{await fbS('konten/config',_K.config);await fbS('konten/prices',prices);rndCats();rndP();toast('Kategori dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}});}
+
+window.saveNewCatFromCatsPage = async function(){
+  // Called from page-cats inline form
+  const id    = document.getElementById('nc-id-cats').value.trim().toLowerCase().replace(/\s/g,'_');
+  const label = document.getElementById('nc-label-cats').value.trim();
+  const icon  = document.getElementById('nc-icon-cats').value.trim() || '📦';
+  const color = document.getElementById('nc-color-cats').value || '#00eaff';
+  if(!id||!label){ toast('ID dan nama tampil wajib diisi!','error'); return; }
+  if(!/^[a-z0-9_]+$/.test(id)){ toast('ID hanya huruf kecil, angka, dan underscore!','error'); return; }
+  await _doSaveNewCat(id, label, icon, color);
+  ['nc-id-cats','nc-label-cats','nc-icon-cats'].forEach(x=>{ const el=document.getElementById(x); if(el) el.value=''; });
+};
+
+async function _doSaveNewCat(id, label, icon, color){
+  if(!_K.config) _K.config = {};
+  if(!_K.config.categoryMeta) _K.config.categoryMeta = {};
+  if(!_K.config.categoryOrder) _K.config.categoryOrder = gCO();
+  if(_K.config.categoryOrder.includes(id)){
+    toast('Kategori dengan ID "'+id+'" sudah ada!','error'); return;
+  }
+  _K.config.categoryMeta[id] = {icon, label, color};
+  _K.config.categoryOrder.push(id);
+  const prices = gPr();
+  if(!prices[id]) prices[id] = [];
+  try{
+    await fbS('konten/config', _K.config);
+    await fbS('konten/prices', prices);
+    if(_K.prices) _K.prices = prices;
+    rndCats(); rndP(); updBadge();
+    toast('Kategori "'+label+'" berhasil ditambahkan ✅','success');
+  }catch(e){ toast('Gagal: '+e.message,'error'); }
+}
+
+function mvCat(key, dir){
+  if(!_K.config) _K.config = {};
+  if(!_K.config.categoryOrder) _K.config.categoryOrder = gCO();
+  const ord = _K.config.categoryOrder;
+  const idx = ord.indexOf(key);
+  const ni  = idx + dir;
+  if(ni < 0 || ni >= ord.length) return;
+  [ord[idx], ord[ni]] = [ord[ni], ord[idx]];
+  rndCats();
+}
+
+async function saveMenuOrd(){
+  if(!_K.config) _K.config = {};
+  try{
+    await fbS('konten/config', _K.config);
+    toast('Urutan kategori tersimpan ✅','success');
+  }catch(e){ toast('Gagal: '+e.message,'error'); }
+}
+
+function delCat(key, label){
+  const def = ['sewa','premium','script','lainnya'];
+  if(def.includes(key)){ toast('Kategori default tidak bisa dihapus!','error'); return; }
+  const cnt = (gPr()[key]||[]).length;
+  conf2(
+    `Hapus kategori <b>${esc(label)}</b>${cnt>0 ? `?<br><br>⚠️ Ada <b>${cnt} produk</b> di kategori ini yang akan ikut terhapus!` : '?'}`,
+    async()=>{
+      if(!_K.config) return;
+      if(_K.config.categoryMeta) delete _K.config.categoryMeta[key];
+      if(_K.config.categoryOrder) _K.config.categoryOrder = _K.config.categoryOrder.filter(k=>k!==key);
+      const prices = gPr();
+      delete prices[key];
+      try{
+        await fbS('konten/config', _K.config);
+        await fbS('konten/prices', prices);
+        if(_K.prices) _K.prices = prices;
+        if(_pc === key){
+          const cats = _buildCatOptions();
+          _pc = cats[0] || 'sewa';
+        }
+        rndCats(); rndP(); updBadge();
+        toast('Kategori "'+label+'" dihapus','info');
+      }catch(e){ toast('Gagal: '+e.message,'error'); }
+    },
+    'HAPUS KATEGORI', '🗑️'
+  );
+}
 
 // ════════════════════════════════════════════════════════
 //  MEDIA
@@ -1388,46 +1748,229 @@ function delV(code){conf2(`Hapus voucher <b>${esc(code)}</b>?`,async()=>{try{awa
 // ════════════════════════════════════════════════════════
 //  GACHA
 // ════════════════════════════════════════════════════════
+// ── GACHA RENDER ──────────────────────────────────────
 function rndG(){
-  const tb=document.getElementById('gtb');const cc={S:'gcS',A:'gcA',B:'gcB',C:'gcC'};
-  if(!_G.length){tb.innerHTML='<tr><td colspan="7"><div class="es"><i class="fa fa-dice"></i>Belum ada hadiah gacha</div></td></tr>';return;}
-  tb.innerHTML=_G.map((g,i)=>`<tr><td style="color:var(--muted);font-size:11px">${i+1}</td><td><b>${esc(g.name||'?')}</b></td><td><span class="bge ba">${esc(g.type||'?')}</span></td><td style="font-family:'Share Tech Mono'">${g.days||g.value||0}</td><td><span class="bge ${cc[g.class]||'bm'}">Class ${esc(g.class||'?')}</span></td><td style="font-family:'Share Tech Mono';color:var(--muted)">${g.weight||1}x</td><td><div style="display:flex;gap:4px"><button class="btn bp2 bxs" onclick="mvG(${i},-1)"><i class="fa fa-arrow-up"></i></button><button class="btn bp2 bxs" onclick="mvG(${i},1)"><i class="fa fa-arrow-down"></i></button><button class="btn bd bxs" onclick="delG(${i},'${esc(g.name||'?')}')"><i class="fa fa-trash"></i></button></div></td></tr>`).join('');
+  const tb = document.getElementById('gtb');
+  const cc = {S:'gcS',A:'gcA',B:'gcB',C:'gcC'};
+  const totalW = _G.reduce((s,g)=>s+(g.weight||0),0);
+  const nbg = document.getElementById('nb-g-detail');
+  const nbw = document.getElementById('nb-g-weight');
+  if(nbg) nbg.textContent = _G.length+' hadiah';
+  if(nbw) nbw.textContent = 'Total bobot: '+totalW;
+  if(!_G.length){
+    tb.innerHTML='<tr><td colspan="10"><div class="es"><i class="fa fa-dice"></i>Belum ada hadiah gacha. Klik "+ Tambah Hadiah"</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = _G.map((g,i)=>{
+    const pct = totalW>0 ? ((g.weight||0)/totalW*100).toFixed(1) : '0.0';
+    const icon = g.icon||'🎁';
+    return `<tr>
+      <td><div style="display:flex;gap:3px">
+        <button class="btn bp2 bxs" onclick="mvG(${i},-1)" ${i===0?'disabled style="opacity:.35"':''}><i class="fa fa-arrow-up"></i></button>
+        <button class="btn bp2 bxs" onclick="mvG(${i},1)"  ${i===_G.length-1?'disabled style="opacity:.35"':''}><i class="fa fa-arrow-down"></i></button>
+      </div></td>
+      <td style="color:var(--muted);font-size:11px">${i+1}</td>
+      <td style="font-size:20px">${icon}</td>
+      <td><b>${esc(g.name||'?')}</b></td>
+      <td><span class="bge ba">${esc(g.type||'?')}</span></td>
+      <td style="font-family:'Share Tech Mono'">${g.days||g.value||0}</td>
+      <td><span class="bge ${cc[g.class]||'bm'}">Class ${esc(g.class||'?')}</span></td>
+      <td style="font-family:'Share Tech Mono';color:var(--muted)">${g.weight||1}x</td>
+      <td style="font-family:'Share Tech Mono';color:var(--accent);font-size:10px">${pct}%</td>
+      <td><div style="display:flex;gap:4px">
+        <button class="btn bw bxs" onclick="openEditGacha(${i})" title="Edit"><i class="fa fa-pen"></i></button>
+        <button class="btn bd bxs" onclick="delG(${i},'${esc(g.name||'?')}')" title="Hapus"><i class="fa fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
 }
+
+// ── GACHA ADD / EDIT ──────────────────────────────────
+window._editGachaIdx = null;
+
+window.openAddGacha = function(){
+  window._editGachaIdx = null;
+  document.getElementById('mAG-title').textContent = '◈ TAMBAH HADIAH GACHA';
+  document.getElementById('gp-save-btn').innerHTML = '<i class="fa fa-dice"></i> Tambah Hadiah';
+  document.getElementById('gp-name').value = '';
+  document.getElementById('gp-type').value = 'subs';
+  document.getElementById('gp-val').value  = '7';
+  document.getElementById('gp-weight').value = '5';
+  document.getElementById('gp-class').value = 'C';
+  const ic = document.getElementById('gp-icon');
+  if(ic) ic.value = '🎁';
+  openM('mAG');
+};
+
+window.openEditGacha = function(idx){
+  const g = _G[idx];
+  if(!g){ toast('Data tidak ditemukan!','error'); return; }
+  window._editGachaIdx = idx;
+  document.getElementById('mAG-title').textContent = '◈ EDIT HADIAH GACHA';
+  document.getElementById('gp-save-btn').innerHTML = '<i class="fa fa-floppy-disk"></i> Simpan Perubahan';
+  document.getElementById('gp-name').value   = g.name||'';
+  document.getElementById('gp-type').value   = g.type||'subs';
+  document.getElementById('gp-val').value    = g.days||g.value||7;
+  document.getElementById('gp-weight').value = g.weight||5;
+  document.getElementById('gp-class').value  = g.class||'C';
+  const ic = document.getElementById('gp-icon');
+  if(ic) ic.value = g.icon||'🎁';
+  openM('mAG');
+};
+
 async function saveNewGacha(){
-  const name=document.getElementById('gp-name').value.trim(),type=document.getElementById('gp-type').value,days=parseInt(document.getElementById('gp-val').value)||7,weight=parseInt(document.getElementById('gp-weight').value)||5,cls=document.getElementById('gp-class').value;
-  if(!name){toast('Nama wajib!','error');return;}_G.push({name,type,days,weight,class:cls});
-  try{await fbS('konten/gacha',_G);closeM('mAG');rndG();updBadge();document.getElementById('gp-name').value='';toast('Hadiah ditambahkan ✅','success');}catch(e){_G.pop();toast('Gagal: '+e.message,'error');}
+  const name   = document.getElementById('gp-name').value.trim();
+  const type   = document.getElementById('gp-type').value;
+  const days   = parseInt(document.getElementById('gp-val').value)||7;
+  const weight = parseInt(document.getElementById('gp-weight').value)||5;
+  const cls    = document.getElementById('gp-class').value;
+  const icon   = document.getElementById('gp-icon')?.value.trim()||'🎁';
+  if(!name){ toast('Nama hadiah wajib diisi!','error'); return; }
+  const item = {name, type, days, weight, class:cls, icon};
+  const idx  = window._editGachaIdx;
+  if(idx !== null && idx !== undefined && idx >= 0){
+    // EDIT mode
+    _G[idx] = item;
+    try{
+      await fbS('konten/gacha',_G);
+      closeM('mAG'); window._editGachaIdx=null;
+      rndG(); updBadge();
+      toast('Hadiah diperbarui ✅','success');
+    }catch(e){ toast('Gagal: '+e.message,'error'); }
+  } else {
+    // ADD mode
+    _G.push(item);
+    try{
+      await fbS('konten/gacha',_G);
+      closeM('mAG'); window._editGachaIdx=null;
+      rndG(); updBadge();
+      toast('Hadiah ditambahkan ✅','success');
+    }catch(e){ _G.pop(); toast('Gagal: '+e.message,'error'); }
+  }
 }
-async function mvG(idx,dir){const ni=idx+dir;if(ni<0||ni>=_G.length)return;[_G[idx],_G[ni]]=[_G[ni],_G[idx]];try{await fbS('konten/gacha',_G);rndG();}catch(e){[_G[idx],_G[ni]]=[_G[ni],_G[idx]];toast('Gagal','error');}}
-function delG(idx,name){conf2(`Hapus hadiah <b>${esc(name)}</b>?`,async()=>{_G.splice(idx,1);try{await fbS('konten/gacha',_G);rndG();updBadge();toast('Hadiah dihapus','info');}catch(e){toast('Gagal','error');}});}
+
+async function mvG(idx,dir){
+  const ni=idx+dir;
+  if(ni<0||ni>=_G.length) return;
+  [_G[idx],_G[ni]]=[_G[ni],_G[idx]];
+  try{await fbS('konten/gacha',_G);rndG();}
+  catch(e){[_G[idx],_G[ni]]=[_G[ni],_G[idx]];toast('Gagal','error');}
+}
+
+function delG(idx,name){
+  conf2(`Hapus hadiah <b>${esc(name)}</b>?`,async()=>{
+    _G.splice(idx,1);
+    try{await fbS('konten/gacha',_G);rndG();updBadge();toast('Hadiah dihapus','info');}
+    catch(e){toast('Gagal','error');}
+  });
+}
 
 // ════════════════════════════════════════════════════════
 //  REDEEM
 // ════════════════════════════════════════════════════════
+// ── REDEEM RENDER ─────────────────────────────────────
 function rndRd(){
-  document.getElementById('rdlist').innerHTML=Object.entries(_RC).map(([k,r])=>`
+  const entries = Object.entries(_RC);
+  const nb = document.getElementById('nb-rd-detail');
+  if(nb) nb.textContent = entries.length+' item';
+  document.getElementById('rdlist').innerHTML = entries.map(([k,r])=>`
     <div class="ri">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <span style="font-size:22px">${r.icon||'🎁'}</span>
-          <div><div style="font-weight:600;font-size:13px">${esc(r.name||k)}</div><div style="font-size:11px;color:var(--muted)">${esc(r.desc||'')}</div></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span style="font-size:26px">${r.icon||'🎁'}</span>
+          <div>
+            <div style="font-weight:700;font-size:14px">${esc(r.name||k)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(r.desc||'')}</div>
+            <div style="font-family:'Share Tech Mono';font-size:9px;color:var(--muted);margin-top:2px">ID: ${esc(k)}</div>
+          </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
           <label class="tgl"><input type="checkbox" id="re-${k}" ${r.enabled?'checked':''}><div class="tt"></div><div class="tb2"></div></label>
           <span class="bge ${r.enabled?'bgr':'bm'}">${r.enabled?'AKTIF':'MATI'}</span>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-size:11px;color:var(--text2);white-space:nowrap">Biaya Koin:</span>
         <input type="number" class="fc" id="rc-${k}" value="${r.cost||0}" style="width:100px;font-family:'Share Tech Mono'">
         <span class="bge bw">🪙 Koin</span>
+        <div style="margin-left:auto;display:flex;gap:6px">
+          <button class="btn bw bxs" onclick="openEditRdItem('${esc(k)}')"><i class="fa fa-pen"></i> Edit</button>
+          <button class="btn bd bxs" onclick="delRdItem('${esc(k)}','${esc(r.name||k)}')"><i class="fa fa-trash"></i></button>
+        </div>
       </div>
     </div>`).join('');
 }
+
 async function saveRdFb(){
-  Object.keys(_RC).forEach(k=>{const i=document.getElementById('rc-'+k),e=document.getElementById('re-'+k);if(i)_RC[k].cost=parseInt(i.value)||_RC[k].cost;if(e)_RC[k].enabled=e.checked;});
-  try{await fbS('konten/redeemConfig',_RC);toast('Redeem config disimpan ✅','success');}catch(e){toast('Gagal: '+e.message,'error');}
+  Object.keys(_RC).forEach(k=>{
+    const i=document.getElementById('rc-'+k), e=document.getElementById('re-'+k);
+    if(i) _RC[k].cost=parseInt(i.value)||_RC[k].cost;
+    if(e) _RC[k].enabled=e.checked;
+  });
+  try{await fbS('konten/redeemConfig',_RC);toast('Redeem config disimpan ✅','success');}
+  catch(e){toast('Gagal: '+e.message,'error');}
 }
+
+window._editRdKey = null;
+
+window.openAddRdItem = function(){
+  window._editRdKey = null;
+  document.getElementById('mARD-title').textContent = '◈ TAMBAH ITEM REDEEM';
+  ['rd-id','rd-name','rd-desc'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('rd-icon').value    = '🎁';
+  document.getElementById('rd-cost').value    = '100';
+  document.getElementById('rd-enabled').value = 'true';
+  const rid = document.getElementById('rd-id');
+  rid.removeAttribute('disabled'); rid.style.opacity='1';
+  openM('mARD');
+};
+
+window.openEditRdItem = function(key){
+  const r = _RC[key];
+  if(!r){toast('Item tidak ditemukan!','error');return;}
+  window._editRdKey = key;
+  document.getElementById('mARD-title').textContent = '◈ EDIT ITEM REDEEM';
+  document.getElementById('rd-id').value      = key;
+  document.getElementById('rd-icon').value    = r.icon||'🎁';
+  document.getElementById('rd-name').value    = r.name||'';
+  document.getElementById('rd-desc').value    = r.desc||'';
+  document.getElementById('rd-cost').value    = r.cost||0;
+  document.getElementById('rd-enabled').value = r.enabled?'true':'false';
+  const rid = document.getElementById('rd-id');
+  rid.setAttribute('disabled','disabled'); rid.style.opacity='0.5';
+  openM('mARD');
+};
+
+window.saveRdItem = async function(){
+  const isEdit = !!window._editRdKey;
+  const key     = isEdit ? window._editRdKey : document.getElementById('rd-id').value.trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  const icon    = document.getElementById('rd-icon').value.trim()||'🎁';
+  const name    = document.getElementById('rd-name').value.trim();
+  const desc    = document.getElementById('rd-desc').value.trim();
+  const cost    = parseInt(document.getElementById('rd-cost').value)||0;
+  const enabled = document.getElementById('rd-enabled').value==='true';
+  if(!key||!name){toast('ID dan nama wajib diisi!','error');return;}
+  if(!isEdit && _RC[key]){toast('ID "'+key+'" sudah ada!','error');return;}
+  _RC[key] = {icon,name,desc,cost,enabled};
+  try{
+    await fbS('konten/redeemConfig',_RC);
+    closeM('mARD'); window._editRdKey=null;
+    rndRd();
+    toast((isEdit?'Item diperbarui':'Item ditambahkan')+' ✅','success');
+  }catch(e){toast('Gagal: '+e.message,'error');}
+};
+
+window.delRdItem = function(key,name){
+  conf2(`Hapus item redeem <b>${esc(name)}</b>?`,async()=>{
+    delete _RC[key];
+    try{
+      await fbS('konten/redeemConfig',_RC);
+      rndRd();
+      toast('Item redeem dihapus','info');
+    }catch(e){toast('Gagal: '+e.message,'error');}
+  },'HAPUS ITEM','🗑️');
+};
+
 
 // ════════════════════════════════════════════════════════
 //  PAYMENT
@@ -1455,19 +1998,19 @@ async function savePay(){
 // ════════════════════════════════════════════════════════
 //  CHAT
 // ════════════════════════════════════════════════════════
+let _lastChatCount = 0;
 async function loadChat(){
-  try{const d=await fbG('chat');_CH=d||{};const nb=document.getElementById('nb-c');if(nb)nb.textContent=Object.keys(_CH).length;updBadge();renderC();}catch(e){toast('Gagal load chat','error');}
+  try{
+    const d = await fbG('chat');
+    const newCH = d||{};
+    _lastChatCount = Object.keys(newCH).length;
+    _CH = newCH;
+    const nb=document.getElementById('nb-c');
+    if(nb) nb.textContent=Object.keys(_CH).length;
+    updBadge(); renderC();
+  }catch(e){toast('Gagal load chat','error');}
 }
-function renderC(){
-  const q=(document.getElementById('csrch')?.value||'').toLowerCase();
-  let msgs=Object.entries(_CH).map(([k,v])=>({...v,_k:k})).sort((a,b)=>(b.time||0)-(a.time||0));
-  if(q)msgs=msgs.filter(m=>(m.sender||'').toLowerCase().includes(q)||(m.text||'').toLowerCase().includes(q));
-  const tb=document.getElementById('ctb');
-  if(!msgs.length){tb.innerHTML='<tr><td colspan="5"><div class="es"><i class="fa fa-comment-slash"></i>Tidak ada pesan</div></td></tr>';return;}
-  tb.innerHTML=msgs.map(m=>{const isD=m.role==='developer',isI=m.type==='image',time=m.time?new Date(m.time).toLocaleString('id-ID'):(m.timeStr||'—'),txt=isI?'<span class="bge ba">📷 Gambar</span>':esc((m.text||'').substring(0,100));
-  return`<tr><td><b style="color:${isD?'var(--purple)':'var(--accent)'}">${isD?'👑 ':''} ${esc(m.sender||'?')}</b></td><td style="font-size:12px;color:var(--text2);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${txt}</td><td><span class="bge ${isI?'bpu2':'ba'}">${isI?'IMG':'TEXT'}</span></td><td style="font-size:10px;color:var(--muted)">${time}</td><td><button class="btn bd bxs" onclick="delMsg('${esc(m._k)}')"><i class="fa fa-trash"></i></button></td></tr>`;
-  }).join('');
-}
+
 async function delMsg(k){try{await fbD('chat/'+k);delete _CH[k];const nb=document.getElementById('nb-c');if(nb)nb.textContent=Object.keys(_CH).length;updBadge();renderC();toast('Pesan dihapus','info');}catch(e){toast('Gagal: '+e.message,'error');}}
 
 // ════════════════════════════════════════════════════════
@@ -1533,12 +2076,12 @@ window.addEventListener('load',()=>{
 // Expose window functions — semua function perlu diakses dari HTML inline onclick
 window.saveEM=saveEM;window.resetDevM=resetDevM;window.saveNewSub=saveNewSub;window.delSub=delSub;
 window.openEditProd=openEditProd;window.openAddProd=openAddProd;window.saveNewProd=saveNewProd;
-window.delProd=delProd;window.prevApImg=prevApImg;window.rndP=rndP;window.renderCatSel=renderCatSel;
+window.delProd=delProd;window.prevApImg=prevApImg;window.rndP=rndP;window.renderCatSel=renderCatSel;window.renderProdTable=renderProdTable;window.mvProd=window.mvProd;window.switchCat=window.switchCat;window.toggleCatAddForm=window.toggleCatAddForm;window.deleteCatInline=window.deleteCatInline;
 window.addBanner=addBanner;window.delBn=delBn;
 window.prevBn=prevBn;window.saveNewCat=saveNewCat;window.mvCat=mvCat;window.saveMenuOrd=saveMenuOrd;
-window.delCat=delCat;window.saveMedia=saveMedia;window.prevVid=prevVid;window.prevMus=prevMus;
+window.delCat=delCat;window.saveNewCatFromCatsPage=window.saveNewCatFromCatsPage;window.saveMedia=saveMedia;window.prevVid=prevVid;window.prevMus=prevMus;
 window.saveNewVoucher=saveNewVoucher;window.delV=delV;window.saveNewGacha=saveNewGacha;
-window.mvG=mvG;window.delG=delG;window.saveRdFb=saveRdFb;window.savePay=savePay;window.prevQR=prevQR;
+window.mvG=mvG;window.delG=delG;window.openAddGacha=window.openAddGacha;window.openEditGacha=window.openEditGacha;window.saveRdFb=saveRdFb;window.openAddRdItem=window.openAddRdItem;window.openEditRdItem=window.openEditRdItem;window.saveRdItem=window.saveRdItem;window.delRdItem=window.delRdItem;window.savePay=savePay;window.prevQR=prevQR;
 window.delMsg=delMsg;window.openEM2=openEM2;window.delM=delM;window.goto=goto;
 window.refreshAll=refreshAll;window.publishAll=publishAll;window.exportJSON=exportJSON;
 window.confDelAll=confDelAll;window.saveSett=saveSett;window.syncAcc=syncAcc;window.rndLB=rndLB;
