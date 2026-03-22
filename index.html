@@ -402,6 +402,40 @@ select.fc option{background:var(--bg3);}
 
 <!-- MODALS ─────────────────────────────────── -->
 
+<!-- Edit Koin Inline -->
+<div class="mo" id="mEK">
+  <div class="modal msm">
+    <div class="mh"><div class="mt">◈ UBAH KOIN MEMBER</div><button class="btn bp2 bxs" onclick="closeM('mEK')"><i class="fa fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(0,234,255,0.04);border:1px solid var(--borderA);border-radius:10px;margin-bottom:16px;">
+        <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ff8800);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🪙</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#fff;" id="ek-name">—</div>
+          <div style="font-size:11px;color:var(--gold);font-family:'Share Tech Mono'">Saldo saat ini: <span id="ek-current">0</span> koin</div>
+        </div>
+      </div>
+      <div class="fr c2">
+        <div class="fg"><div class="fl">Operasi</div>
+          <select class="fc" id="ek-op">
+            <option value="set">🎯 Set langsung</option>
+            <option value="add">➕ Tambah</option>
+            <option value="sub">➖ Kurangi</option>
+          </select>
+        </div>
+        <div class="fg"><div class="fl">Jumlah Koin</div><input class="fc" id="ek-amount" type="number" min="0" placeholder="0" oninput="previewCoinResult()"></div>
+      </div>
+      <div class="fg"><div class="fl">Preview Hasil</div>
+        <div class="fc" id="ek-preview" style="background:rgba(255,204,0,0.06);border-color:rgba(255,204,0,0.3);color:var(--gold);font-family:'Share Tech Mono';font-size:14px;text-align:center;padding:12px;">—</div>
+      </div>
+      <div class="fg"><div class="fl">Alasan <span style="color:var(--muted)">(wajib)</span></div><input class="fc" id="ek-reason" placeholder="Contoh: Bonus, Reward, Kompensasi..."></div>
+    </div>
+    <div class="mf">
+      <button class="btn bp2 bsm" onclick="closeM('mEK')">Batal</button>
+      <button class="btn bw bsm" onclick="saveEK()"><i class="fa fa-floppy-disk"></i> Simpan & Publish</button>
+    </div>
+  </div>
+</div>
+
 <!-- Edit Member -->
 <div class="mo" id="mEM">
   <div class="modal mmd">
@@ -574,6 +608,7 @@ select.fc option{background:var(--bg3);}
   <div class="ni active" data-p="overview"><span class="nix"><i class="fa fa-chart-pie"></i></span>Dashboard</div>
   <div class="dr-sect">Data Member</div>
   <div class="ni" data-p="members"><span class="nix"><i class="fa fa-users"></i></span>Members<span class="nbg" id="nb-m">0</span></div>
+  <div class="ni" data-p="coins"><span class="nix"><i class="fa fa-coins"></i></span>Koin Member<span class="nbg" id="nb-coins-total" style="background:rgba(255,204,0,0.15);border-color:rgba(255,204,0,0.3);color:var(--gold)">0</span></div>
   <div class="ni" data-p="subs"><span class="nix"><i class="fa fa-calendar-check"></i></span>Subscriptions<span class="nbg" id="nb-s">0</span></div>
   <div class="ni" data-p="lb"><span class="nix"><i class="fa fa-trophy"></i></span>Leaderboard</div>
   <div class="dr-sect">Konten Store</div>
@@ -1017,6 +1052,76 @@ select.fc option{background:var(--bg3);}
     </div>
   </div>
 
+  <!-- ◈ KOIN MEMBER ─────────────────────────── -->
+  <div class="page" id="page-coins">
+    <div class="ph">
+      <div class="ph-left"><div class="ph-title">KOIN MEMBER</div><div class="ph-sub">// KELOLA SALDO KOIN SECARA REAL-TIME //</div></div>
+      <div class="ph-actions">
+        <div class="sw"><i class="fa fa-search"></i><input type="text" class="si" id="coin-srch" placeholder="Cari member..." oninput="rndCoinTable()" style="width:180px"></div>
+        <button class="btn bp2 bsm" onclick="loadAll()"><i class="fa fa-rotate"></i> Refresh</button>
+      </div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="sg" style="grid-template-columns:repeat(4,1fr)">
+      <div class="sc"><div class="sc-label">TOTAL KOIN BEREDAR</div><div class="sc-val cv-g" id="coin-stat-total">0</div><div class="sc-sub">Seluruh member</div></div>
+      <div class="sc"><div class="sc-label">MEMBER AKTIF KOIN</div><div class="sc-val cv-a" id="coin-stat-active">0</div><div class="sc-sub">Koin > 0</div></div>
+      <div class="sc"><div class="sc-label">RATA-RATA KOIN</div><div class="sc-val cv-p" id="coin-stat-avg">0</div><div class="sc-sub">Per member</div></div>
+      <div class="sc"><div class="sc-label">KOIN TERTINGGI</div><div class="sc-val cv-g" id="coin-stat-max">0</div><div class="sc-sub" id="coin-stat-max-who">—</div></div>
+    </div>
+
+    <div class="g2">
+      <!-- Tabel member + edit koin -->
+      <div class="card" style="grid-column:1/-1">
+        <div class="ch">
+          <div class="ct"><i class="fa fa-coins"></i>SALDO KOIN MEMBER</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:9px;color:var(--muted);font-family:'Share Tech Mono'">🟢 Real-time sync aktif</span>
+            <span class="bge bgr" id="coin-tbl-cnt">0 member</span>
+          </div>
+        </div>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>#</th><th>Member</th><th>Level</th><th>Koin</th><th>Total Spent</th><th>Subs Aktif</th><th>Ubah Koin</th></tr></thead>
+          <tbody id="coin-tbl"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- Quick Add Koin Panel -->
+    <div class="card">
+      <div class="ch"><div class="ct"><i class="fa fa-plus-minus"></i>TAMBAH / KURANGI KOIN CEPAT</div></div>
+      <div class="cb">
+        <div class="fr c3">
+          <div class="fg"><div class="fl">Pilih Member</div><select class="fc" id="qa-mem"></select></div>
+          <div class="fg"><div class="fl">Operasi</div>
+            <select class="fc" id="qa-op">
+              <option value="add">➕ Tambah</option>
+              <option value="sub">➖ Kurangi</option>
+              <option value="set">🎯 Set Langsung</option>
+            </select>
+          </div>
+          <div class="fg"><div class="fl">Jumlah Koin</div><input class="fc" id="qa-amount" type="number" min="0" placeholder="100"></div>
+        </div>
+        <div class="fg"><div class="fl">Alasan / Keterangan</div><input class="fc" id="qa-reason" placeholder="Contoh: Bonus pembelian, Kompensasi, dll..."></div>
+        <button class="btn bprimary" onclick="applyQuickCoin()" style="justify-content:center;padding:11px;margin-top:4px;">
+          <i class="fa fa-bolt"></i>&nbsp; TERAPKAN PERUBAHAN KOIN
+        </button>
+      </div>
+    </div>
+
+    <!-- Log transaksi koin -->
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><i class="fa fa-clock-rotate-left"></i>LOG TRANSAKSI KOIN</div>
+        <button class="btn bp2 bxs" onclick="loadLogs();goto('logs')"><i class="fa fa-arrow-up-right-from-square"></i> Lihat Semua</button>
+      </div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>Member</th><th>Sebelum</th><th>Sesudah</th><th>Selisih</th><th>Keterangan</th><th>Waktu</th></tr></thead>
+        <tbody id="coin-log-tbl"></tbody>
+      </table></div>
+    </div>
+  </div>
+
   </div><!-- /main -->
 </div><!-- /app -->
 
@@ -1127,6 +1232,7 @@ function rndCur(){
   else if(_cp==='cats')rndCats();else if(_cp==='media')rndMedia();else if(_cp==='vouchers')rndV();
   else if(_cp==='gacha')rndG();else if(_cp==='redeem')rndRd();else if(_cp==='payment')rndPay();
   else if(_cp==='chat')loadChat();else if(_cp==='logs')loadLogs();else if(_cp==='settings')rndSett();
+  else if(_cp==='coins'){loadLogs();rndCoinPage();}
 }
 
 // ════════════════════════════════════════════════════════
@@ -1216,8 +1322,8 @@ function updHdr(){
   document.getElementById('hc').textContent=fmt(c);document.getElementById('hp').textContent=p;
 }
 function updBadge(){
-  const ma=Object.values(_M),pr=gPr();let s=0,p=0;
-  ma.forEach(m=>(m.subs||[]).forEach(x=>{if(isAct(x))s++;}));
+  const ma=Object.values(_M),pr=gPr();let s=0,p=0,totalCoins=0;
+  ma.forEach(m=>{totalCoins+=(m.coins||0);(m.subs||[]).forEach(x=>{if(isAct(x))s++;});});
   Object.values(pr).forEach(a=>{if(Array.isArray(a))p+=a.length;});
   document.getElementById('nb-m').textContent=ma.length;document.getElementById('nb-s').textContent=s;
   document.getElementById('nb-p').textContent=p;document.getElementById('nb-v').textContent=Object.keys(_V||{}).length;
@@ -1227,6 +1333,7 @@ function updBadge(){
   const el_gd=document.getElementById('nb-g-detail');if(el_gd)el_gd.textContent=_G.length+' hadiah';
   const el_cd=document.getElementById('nb-c-detail');if(el_cd)el_cd.textContent=Object.keys(_CH||{}).length+' pesan';
   const el_sd=document.getElementById('nb-s-detail');if(el_sd)el_sd.textContent=s+' subs aktif';
+  const el_coin=document.getElementById('nb-coins-total');if(el_coin)el_coin.textContent=fmt(totalCoins);
 }
 
 // ════════════════════════════════════════════════════════
@@ -2074,6 +2181,207 @@ window.addEventListener('load',()=>{
   });
 });
 // Expose window functions — semua function perlu diakses dari HTML inline onclick
+// ════════════════════════════════════════════════════════
+//  KOIN PAGE — FULL FEATURED
+// ════════════════════════════════════════════════════════
+let _ekKey = null, _ekCurrent = 0;
+
+function rndCoinPage(){
+  rndCoinStats();
+  rndCoinTable();
+  rndCoinLog();
+  updCoinMemberSelect();
+}
+
+function rndCoinStats(){
+  const ma = Object.values(_M);
+  const total = ma.reduce((s,m)=>(s+(m.coins||0)),0);
+  const active = ma.filter(m=>(m.coins||0)>0).length;
+  const avg = ma.length ? Math.round(total/ma.length) : 0;
+  const top = ma.sort((a,b)=>(b.coins||0)-(a.coins||0))[0];
+  document.getElementById('coin-stat-total').textContent = fmt(total);
+  document.getElementById('coin-stat-active').textContent = active;
+  document.getElementById('coin-stat-avg').textContent = fmt(avg);
+  document.getElementById('coin-stat-max').textContent = fmt(top?.coins||0);
+  document.getElementById('coin-stat-max-who').textContent = top?.name||'—';
+  // Update nav badge
+  const nb = document.getElementById('nb-coins-total');
+  if(nb) nb.textContent = fmt(total);
+}
+
+function rndCoinTable(){
+  const q = (document.getElementById('coin-srch')?.value||'').toLowerCase();
+  const arr = Object.entries(_M).map(([k,v])=>({...v,_k:k}))
+    .filter(m=>!q||(m.name||'').toLowerCase().includes(q))
+    .sort((a,b)=>(b.coins||0)-(a.coins||0));
+  const tb = document.getElementById('coin-tbl');
+  const cnt = document.getElementById('coin-tbl-cnt');
+  if(cnt) cnt.textContent = arr.length + ' member';
+  if(!arr.length){
+    tb.innerHTML='<tr><td colspan="7"><div class="es"><i class="fa fa-coins"></i>Tidak ada member</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = arr.map((m,i)=>{
+    const l = lv(m.coins||0);
+    const as = (m.subs||[]).filter(s=>isAct(s)).length;
+    const coinBar = Math.min(100, Math.round((m.coins||0)/20));
+    return `<tr>
+      <td style="color:var(--muted);font-size:11px">${i+1}</td>
+      <td><b>${esc(m.name||'?')}</b>${m.julukan?` <span style="color:var(--purple);font-size:10px">(${esc(m.julukan)})</span>`:''}</td>
+      <td style="color:${l.color};font-size:11px">${l.emoji} ${l.name}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:'Share Tech Mono';font-weight:700;color:var(--gold);font-size:13px">🪙 ${fmt(m.coins)}</span>
+          <div style="flex:1;min-width:60px;height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;">
+            <div style="width:${coinBar}%;height:100%;background:linear-gradient(90deg,var(--gold),#ff8800);border-radius:4px;"></div>
+          </div>
+        </div>
+      </td>
+      <td style="font-family:'Share Tech Mono';font-size:11px;color:var(--muted)">Rp ${fmt(m.totalSpent||0)}</td>
+      <td><span class="bge ${as>0?'bgr':'bm'}">${as} aktif</span></td>
+      <td>
+        <div style="display:flex;gap:4px;">
+          <button class="btn bw bxs" onclick="openEK('${esc(m._k)}')" title="Edit koin"><i class="fa fa-pen"></i> Edit</button>
+          <button class="btn bgr bxs" onclick="quickAddCoin('${esc(m._k)}',50)" title="+50 koin" style="background:rgba(0,255,136,0.1);border-color:rgba(0,255,136,0.3);color:var(--green)">+50</button>
+          <button class="btn bd bxs" onclick="quickAddCoin('${esc(m._k)}',-50)" title="-50 koin">-50</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function rndCoinLog(){
+  const tb = document.getElementById('coin-log-tbl');
+  if(!tb) return;
+  const ent = Object.entries(_LG||{}).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,15);
+  if(!ent.length){
+    tb.innerHTML='<tr><td colspan="6"><div class="es"><i class="fa fa-clock-rotate-left"></i>Belum ada log koin</div></td></tr>';
+    return;
+  }
+  tb.innerHTML = ent.map(([k,v])=>{
+    const diff=(v.newVal||0)-(v.oldVal||0);
+    const ts=v.ts?new Date(v.ts).toLocaleString('id-ID'):'—';
+    return`<tr>
+      <td><b>${esc(v.member||'?')}</b></td>
+      <td style="font-family:'Share Tech Mono'">${v.oldVal??'?'}</td>
+      <td style="font-family:'Share Tech Mono'">${v.newVal??'?'}</td>
+      <td style="font-family:'Share Tech Mono';font-weight:700;color:${diff>=0?'var(--green)':'var(--red)'}">${diff>=0?'+':''}${diff}</td>
+      <td style="font-size:11px;color:var(--text2)">${esc(v.reason||v.admin||'—')}</td>
+      <td style="font-size:10px;color:var(--muted)">${ts}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updCoinMemberSelect(){
+  const sel = document.getElementById('qa-mem');
+  if(!sel) return;
+  sel.innerHTML = Object.values(_M).sort((a,b)=>(a.name||'').localeCompare(b.name||'')).map(m=>`<option value="${esc(m.name)}">${esc(m.name)} — 🪙${fmt(m.coins||0)}</option>`).join('');
+}
+
+// Quick +/- buttons in table row
+async function quickAddCoin(key, delta){
+  const m = _M[key];
+  if(!m) return;
+  const oldVal = m.coins||0;
+  const newVal = Math.max(0, oldVal+delta);
+  const reason = delta>0 ? 'Quick +'+delta+' (admin)' : 'Quick '+delta+' (admin)';
+  await _saveCoinChange(key, oldVal, newVal, reason);
+}
+window.quickAddCoin = quickAddCoin;
+
+// Open edit coin modal
+function openEK(key){
+  const m = _M[key];
+  if(!m) return;
+  _ekKey = key; _ekCurrent = m.coins||0;
+  document.getElementById('ek-name').textContent = m.name||key;
+  document.getElementById('ek-current').textContent = fmt(_ekCurrent);
+  document.getElementById('ek-amount').value = '';
+  document.getElementById('ek-reason').value = '';
+  document.getElementById('ek-preview').textContent = '—';
+  document.getElementById('ek-op').value = 'set';
+  openM('mEK');
+}
+window.openEK = openEK;
+
+function previewCoinResult(){
+  const op = document.getElementById('ek-op').value;
+  const amt = parseInt(document.getElementById('ek-amount').value)||0;
+  let result;
+  if(op==='set') result = amt;
+  else if(op==='add') result = _ekCurrent + amt;
+  else result = Math.max(0, _ekCurrent - amt);
+  document.getElementById('ek-preview').textContent = fmt(_ekCurrent)+' → '+fmt(result)+' koin';
+}
+window.previewCoinResult = previewCoinResult;
+
+async function saveEK(){
+  if(!_ekKey) return;
+  const op = document.getElementById('ek-op').value;
+  const amt = parseInt(document.getElementById('ek-amount').value)||0;
+  const reason = document.getElementById('ek-reason').value.trim();
+  if(!reason){ toast('Wajib isi alasan!','error'); return; }
+  let newVal;
+  if(op==='set') newVal = amt;
+  else if(op==='add') newVal = _ekCurrent + amt;
+  else newVal = Math.max(0, _ekCurrent - amt);
+  await _saveCoinChange(_ekKey, _ekCurrent, newVal, reason);
+  closeM('mEK');
+}
+window.saveEK = saveEK;
+
+async function applyQuickCoin(){
+  const mname = document.getElementById('qa-mem').value;
+  const op    = document.getElementById('qa-op').value;
+  const amt   = parseInt(document.getElementById('qa-amount').value)||0;
+  const reason= document.getElementById('qa-reason').value.trim();
+  if(!amt){ toast('Isi jumlah koin!','error'); return; }
+  if(!reason){ toast('Isi alasan/keterangan!','error'); return; }
+  const key = mname.replace(/[.#$\[\]]/g,'_');
+  const m = _M[key]||_M[mname];
+  if(!m){ toast('Member tidak ditemukan!','error'); return; }
+  const mk = m.name.replace(/[.#$\[\]]/g,'_');
+  const oldVal = m.coins||0;
+  let newVal;
+  if(op==='set') newVal = amt;
+  else if(op==='add') newVal = oldVal + amt;
+  else newVal = Math.max(0, oldVal - amt);
+  await _saveCoinChange(mk, oldVal, newVal, reason);
+  document.getElementById('qa-amount').value = '';
+  document.getElementById('qa-reason').value = '';
+}
+window.applyQuickCoin = applyQuickCoin;
+
+// Core function — ubah koin + simpan ke Firebase + catat log
+async function _saveCoinChange(key, oldVal, newVal, reason){
+  if(!_M[key]) return;
+  _M[key].coins = newVal;
+  const logEntry = {
+    member: _M[key].name||key, oldVal, newVal, reason,
+    admin: 'admin', ts: Date.now()
+  };
+  try{
+    await fbP('members/'+key, { coins: newVal });
+    // Catat log ke Firebase
+    const logKey = 'coinEdit_'+key+'_'+Date.now();
+    await fbS('adminLogs/'+logKey, logEntry);
+    // Update leaderboard
+    const l = lv(newVal);
+    await fbS('leaderboard/'+key, { name:_M[key].name||key, coins:newVal, level:l.name, ts:Date.now() });
+    // Simpan log lokal
+    if(!_LG) _LG = {};
+    _LG[logKey] = logEntry;
+    toast(_M[key].name+': koin '+fmt(oldVal)+' → '+fmt(newVal)+' 🪙','success');
+    updHdr(); updBadge(); rndCoinStats(); rndCoinTable(); rndCoinLog(); updCoinMemberSelect();
+    if(_cp==='members') renderM();
+    if(_cp==='lb') rndLB();
+    if(_cp==='overview') rndOV();
+  }catch(e){
+    _M[key].coins = oldVal; // rollback
+    toast('Gagal: '+e.message,'error');
+  }
+}
+
 window.saveEM=saveEM;window.resetDevM=resetDevM;window.saveNewSub=saveNewSub;window.delSub=delSub;
 window.openEditProd=openEditProd;window.openAddProd=openAddProd;window.saveNewProd=saveNewProd;
 window.delProd=delProd;window.prevApImg=prevApImg;window.rndP=rndP;window.renderCatSel=renderCatSel;window.renderProdTable=renderProdTable;window.mvProd=window.mvProd;window.switchCat=window.switchCat;window.toggleCatAddForm=window.toggleCatAddForm;window.deleteCatInline=window.deleteCatInline;
@@ -2086,6 +2394,7 @@ window.delMsg=delMsg;window.openEM2=openEM2;window.delM=delM;window.goto=goto;
 window.refreshAll=refreshAll;window.publishAll=publishAll;window.exportJSON=exportJSON;
 window.confDelAll=confDelAll;window.saveSett=saveSett;window.syncAcc=syncAcc;window.rndLB=rndLB;
 window.rndCur=rndCur;window.loadAll=loadAll;window.loadChat=loadChat;window.loadLogs=loadLogs;
+window.openEK=openEK;window.saveEK=saveEK;window.previewCoinResult=previewCoinResult;window.applyQuickCoin=applyQuickCoin;window.quickAddCoin=quickAddCoin;
 </script>
 </body>
 </html>
